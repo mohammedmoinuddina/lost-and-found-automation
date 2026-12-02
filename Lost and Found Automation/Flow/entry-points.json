@@ -1,0 +1,41 @@
+{
+  "$schema": "https://cloud.uipath.com/draft/2024-12/entry-point",
+  "$id": "entry-points.json",
+  "entryPoints": [
+    {
+      "filePath": "content/new.bpmn#start",
+      "uniqueId": "4322baf2-0101-4004-8000-4223b29d0101",
+      "type": "flow",
+      "input": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "title": "itemId"
+          },
+          "studentName": {
+            "type": "string",
+            "title": "studentName"
+          },
+          "studentEmail": {
+            "type": "string",
+            "title": "studentEmail"
+          },
+          "returnDate": {
+            "type": "string",
+            "title": "returnDate"
+          },
+          "staffName": {
+            "type": "string",
+            "title": "staffName"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {}
+      },
+      "displayName": "Form trigger"
+    }
+  ]
+}

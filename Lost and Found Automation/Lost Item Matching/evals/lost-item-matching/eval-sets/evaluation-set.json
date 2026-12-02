@@ -1,0 +1,368 @@
+{
+  "version": "1.0",
+  "schemaVersion": 4,
+  "id": "eval-set-001",
+  "name": "Dataset",
+  "evaluatorRefs": [
+    "llm-judge-trajectory-evaluator"
+  ],
+  "evaluations": [
+    {
+      "id": "ba938dc8-8618-4166-8145-4e1b94bbad16",
+      "name": "Trace Run 1",
+      "inputs": {
+        "studentName": "Mohammed Moinuddin",
+        "studentEmail": "mhdmoinofficial@gmail.com",
+        "itemDescription": "I lost my black Milton water bottle in the library",
+        "itemCategory": "Bottle",
+        "lostLocation": "Library",
+        "roomNumber": "Reading Hall 1",
+        "dateLost": "2026-11-28",
+        "colorBrandMarks": "Black, Milton, scratch near the cap"
+      },
+      "expectedOutput": {},
+      "evaluationCriterias": {
+        "llm-judge-trajectory-eval-001": {
+          "expectedAgentBehavior": "The flow should follow the captured successful path and complete with the expected result."
+        }
+      },
+      "createdAt": "2026-12-01T02:53:00.366Z",
+      "updatedAt": "2026-12-01T02:53:00.366Z",
+      "simulations": [
+        {
+          "componentId": "receiveLostItemReport",
+          "componentType": "Node",
+          "outputSchema": {
+            "type": "object",
+            "properties": {
+              "output": {
+                "type": "object",
+                "properties": {
+                  "received": {
+                    "type": "boolean"
+                  },
+                  "description": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "simulationStrategy": "Static",
+          "mockValue": {
+            "received": true,
+            "description": "I lost my black Milton water bottle in the library"
+          }
+        },
+        {
+          "componentId": "lostItemMatchingAgent",
+          "componentType": "Node",
+          "outputSchema": {
+            "type": "object",
+            "properties": {
+              "output": {
+                "type": "object",
+                "properties": {
+                  "matchStatus": {
+                    "type": "string"
+                  },
+                  "matchedItemId": {
+                    "type": "string"
+                  },
+                  "confidence": {
+                    "type": "number"
+                  },
+                  "reasoning": {
+                    "type": "string"
+                  },
+                  "missingDetails": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "simulationStrategy": "Static",
+          "mockValue": {
+            "matchStatus": "NO_MATCH",
+            "matchedItemId": "",
+            "confidence": 22,
+            "reasoning": "The closest found item is F003 (Water bottle | Blue Milton | found in Classroom 304). The brand matches (Milton), but the color does not match (found item is blue; lost item is black), the location does not match (Classroom 304 vs Library Reading Hall 1), and the identifying mark provided by the student (scratch near the cap) is not reflected in the found-item record. No other found item fits the category and description better.",
+            "missingDetails": ""
+          }
+        },
+        {
+          "componentId": "generateLostReportId",
+          "componentType": "Node",
+          "outputSchema": {
+            "type": "object",
+            "properties": {
+              "output": {
+                "type": "string"
+              }
+            }
+          },
+          "simulationStrategy": "Static",
+          "mockValue": "LR-68b8bd9c-1962-4556-a9db-da5fa17c68ee"
+        },
+        {
+          "componentId": "determineCollectionPoint",
+          "componentType": "Node",
+          "outputSchema": {
+            "type": "object",
+            "properties": {
+              "output": {
+                "type": "string"
+              }
+            }
+          },
+          "simulationStrategy": "Static",
+          "mockValue": "Lab Store"
+        },
+        {
+          "componentId": "composeLikelyMatchEmail",
+          "componentType": "Node",
+          "outputSchema": {
+            "type": "object",
+            "properties": {
+              "output": {
+                "type": "object",
+                "properties": {
+                  "subject": {
+                    "type": "string"
+                  },
+                  "body": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "simulationStrategy": "Static",
+          "mockValue": null
+        },
+        {
+          "componentId": "sendLikelyMatchEmail",
+          "componentType": "Node",
+          "outputSchema": {
+            "type": "object",
+            "properties": {
+              "output": {
+                "type": "null"
+              }
+            }
+          },
+          "simulationStrategy": "Static",
+          "mockValue": null
+        },
+        {
+          "componentId": "uncertainMatchStaffReview",
+          "componentType": "Node",
+          "outputSchema": {
+            "type": "object",
+            "properties": {
+              "output": {
+                "type": "object",
+                "properties": {
+                  "Action": {
+                    "type": "string",
+                    "enum": [
+                      "Approve",
+                      "Reject"
+                    ],
+                    "default": "Approve"
+                  }
+                }
+              },
+              "status": {
+                "type": "null"
+              }
+            }
+          },
+          "simulationStrategy": "Static",
+          "mockValue": null
+        },
+        {
+          "componentId": "composeApprovedMatchEmail",
+          "componentType": "Node",
+          "outputSchema": {
+            "type": "object",
+            "properties": {
+              "output": {
+                "type": "object",
+                "properties": {
+                  "subject": {
+                    "type": "string"
+                  },
+                  "body": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "simulationStrategy": "Static",
+          "mockValue": null
+        },
+        {
+          "componentId": "sendApprovedMatchEmail",
+          "componentType": "Node",
+          "outputSchema": {
+            "type": "object",
+            "properties": {
+              "output": {
+                "type": "null"
+              }
+            }
+          },
+          "simulationStrategy": "Static",
+          "mockValue": null
+        },
+        {
+          "componentId": "composeRejectedMatchEmail",
+          "componentType": "Node",
+          "outputSchema": {
+            "type": "object",
+            "properties": {
+              "output": {
+                "type": "object",
+                "properties": {
+                  "subject": {
+                    "type": "string"
+                  },
+                  "body": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "simulationStrategy": "Static",
+          "mockValue": null
+        },
+        {
+          "componentId": "sendRejectedMatchEmail",
+          "componentType": "Node",
+          "outputSchema": {
+            "type": "object",
+            "properties": {
+              "output": {
+                "type": "null"
+              }
+            }
+          },
+          "simulationStrategy": "Static",
+          "mockValue": null
+        },
+        {
+          "componentId": "composeNoMatchEmail",
+          "componentType": "Node",
+          "outputSchema": {
+            "type": "object",
+            "properties": {
+              "output": {
+                "type": "object",
+                "properties": {
+                  "subject": {
+                    "type": "string"
+                  },
+                  "body": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "simulationStrategy": "Static",
+          "mockValue": {
+            "subject": "No lost-item match found",
+            "body": "Hello Mohammed Moinuddin,\n\nNo match was found for your report. Your report has been saved for future follow-up."
+          }
+        },
+        {
+          "componentId": "sendNoMatchEmail",
+          "componentType": "Node",
+          "outputSchema": {
+            "type": "object",
+            "properties": {
+              "output": {
+                "type": "object",
+                "properties": {
+                  "threadId": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "labelIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "simulationStrategy": "Static",
+          "mockValue": {
+            "threadId": "1a22f84046f32fbb",
+            "id": "1a22f84046f32fbb",
+            "labelIds": [
+              "UNREAD",
+              "SENT",
+              "INBOX"
+            ]
+          }
+        },
+        {
+          "componentId": "composeMoreDetailsEmail",
+          "componentType": "Node",
+          "outputSchema": {
+            "type": "object",
+            "properties": {
+              "output": {
+                "type": "object",
+                "properties": {
+                  "subject": {
+                    "type": "string"
+                  },
+                  "body": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "simulationStrategy": "Static",
+          "mockValue": null
+        },
+        {
+          "componentId": "sendMoreDetailsEmail",
+          "componentType": "Node",
+          "outputSchema": {
+            "type": "object",
+            "properties": {
+              "output": {
+                "type": "null"
+              }
+            }
+          },
+          "simulationStrategy": "Static",
+          "mockValue": null
+        }
+      ]
+    }
+  ],
+  "fileName": "evaluation-set.json",
+  "createdAt": "2026-12-01T01:51:03.581Z",
+  "updatedAt": "2026-12-01T03:09:26.126Z",
+  "target": {
+    "kind": "flow",
+    "entrypoint": "lostItemReportForm"
+  },
+  "nodeEval": false,
+  "selectedEntrypoint": "lostItemReportForm",
+  "batchSize": 10,
+  "timeoutMinutes": 20
+}

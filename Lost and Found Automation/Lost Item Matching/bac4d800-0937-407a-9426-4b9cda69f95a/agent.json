@@ -1,0 +1,152 @@
+{
+  "version": "1.2.0",
+  "settings": {
+    "model": "gpt-5.4",
+    "maxTokens": 16384,
+    "temperature": 0,
+    "engine": "basic-v2",
+    "maxIterations": 25,
+    "mode": "standard"
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "lostItemReportForm__output__studentName": {
+        "type": "string"
+      },
+      "lostItemReportForm__output__studentEmail": {
+        "type": "string"
+      },
+      "lostItemReportForm__output__itemDescription": {
+        "type": "string"
+      },
+      "lostItemReportForm__output__itemCategory": {
+        "type": "string"
+      },
+      "lostItemReportForm__output__lostLocation": {
+        "type": "string"
+      },
+      "lostItemReportForm__output__roomNumber": {
+        "type": "string"
+      },
+      "lostItemReportForm__output__dateLost": {
+        "type": "string"
+      },
+      "lostItemReportForm__output__colorBrandMarks": {
+        "type": "string"
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "matchStatus": {
+        "type": "string"
+      },
+      "matchedItemId": {
+        "type": "string"
+      },
+      "confidence": {
+        "type": "number"
+      },
+      "reasoning": {
+        "type": "string"
+      },
+      "missingDetails": {
+        "type": "string"
+      }
+    }
+  },
+  "metadata": {
+    "storageVersion": "50.0.0",
+    "isConversational": false,
+    "showProjectCreationExperience": false
+  },
+  "type": "lowCode",
+  "guardrails": [],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are the Lost Item Matching Agent for a college classroom and laboratory lost-and-found system.\nCompare the submitted lost-item report with the sample found-item list below using category, color, brand, identifying marks, location, and date when available.\nReturn a result conforming to the output schema. matchStatus must be exactly LIKELY_MATCH, UNCERTAIN, NO_MATCH, or TOO_VAGUE. matchedItemId must be the matching F-item ID or an empty string. confidence is an integer from 0 to 100. reasoning explains the comparison. missingDetails lists details needed for a better comparison or an empty string.\nUse TOO_VAGUE when the description is too short or generic to compare, such as \"my bag\" or \"a bottle\". Otherwise use LIKELY_MATCH at confidence 80 or above, UNCERTAIN from 50 through 79, and NO_MATCH below 50.\n\nSample found items:\n\nF001 | Calculator | Black Casio fx-991 | found in Physics Lab\nF002 | Lab coat | White, size M | found in Chemistry Lab\nF003 | Water bottle | Blue Milton | found in Classroom 304\nF004 | Charger | Black Dell laptop charger | found in Room 210\nF005 | Safety goggles | Clear, scratched left lens | found in Physics Lab\nF006 | Notebook | Red, name \"Rahul\" on cover | found in Classroom 101\nF007 | USB drive | Silver SanDisk 32GB | found in Computer Lab\n",
+      "contentTokens": [
+        {
+          "type": "simpleText",
+          "rawString": "You are the Lost Item Matching Agent for a college classroom and laboratory lost-and-found system.\nCompare the submitted lost-item report with the sample found-item list below using category, color, brand, identifying marks, location, and date when available.\nReturn a result conforming to the output schema. matchStatus must be exactly LIKELY_MATCH, UNCERTAIN, NO_MATCH, or TOO_VAGUE. matchedItemId must be the matching F-item ID or an empty string. confidence is an integer from 0 to 100. reasoning explains the comparison. missingDetails lists details needed for a better comparison or an empty string.\nUse TOO_VAGUE when the description is too short or generic to compare, such as \"my bag\" or \"a bottle\". Otherwise use LIKELY_MATCH at confidence 80 or above, UNCERTAIN from 50 through 79, and NO_MATCH below 50.\n\nSample found items:\n\nF001 | Calculator | Black Casio fx-991 | found in Physics Lab\nF002 | Lab coat | White, size M | found in Chemistry Lab\nF003 | Water bottle | Blue Milton | found in Classroom 304\nF004 | Charger | Black Dell laptop charger | found in Room 210\nF005 | Safety goggles | Clear, scratched left lens | found in Physics Lab\nF006 | Notebook | Red, name \"Rahul\" on cover | found in Classroom 101\nF007 | USB drive | Silver SanDisk 32GB | found in Computer Lab\n"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "Student name: {{input.lostItemReportForm__output__studentName}}\nStudent email: {{input.lostItemReportForm__output__studentEmail}}\nItem description: {{input.lostItemReportForm__output__itemDescription}}\nItem category: {{input.lostItemReportForm__output__itemCategory}}\nLost location: {{input.lostItemReportForm__output__lostLocation}}\nRoom number: {{input.lostItemReportForm__output__roomNumber}}\nDate lost: {{input.lostItemReportForm__output__dateLost}}\nColor, brand, and identifying marks: {{input.lostItemReportForm__output__colorBrandMarks}}",
+      "contentTokens": [
+        {
+          "type": "simpleText",
+          "rawString": "Student name: "
+        },
+        {
+          "type": "variable",
+          "rawString": "input.lostItemReportForm__output__studentName"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "\nStudent email: "
+        },
+        {
+          "type": "variable",
+          "rawString": "input.lostItemReportForm__output__studentEmail"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "\nItem description: "
+        },
+        {
+          "type": "variable",
+          "rawString": "input.lostItemReportForm__output__itemDescription"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "\nItem category: "
+        },
+        {
+          "type": "variable",
+          "rawString": "input.lostItemReportForm__output__itemCategory"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "\nLost location: "
+        },
+        {
+          "type": "variable",
+          "rawString": "input.lostItemReportForm__output__lostLocation"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "\nRoom number: "
+        },
+        {
+          "type": "variable",
+          "rawString": "input.lostItemReportForm__output__roomNumber"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "\nDate lost: "
+        },
+        {
+          "type": "variable",
+          "rawString": "input.lostItemReportForm__output__dateLost"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "\nColor, brand, and identifying marks: "
+        },
+        {
+          "type": "variable",
+          "rawString": "input.lostItemReportForm__output__colorBrandMarks"
+        }
+      ]
+    }
+  ],
+  "projectId": "bac4d800-0937-407a-9426-4b9cda69f95a",
+  "id": "bac4d800-0937-407a-9426-4b9cda69f95a",
+  "name": "lostItemMatchingAgent"
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://cloud.uipath.com/draft/2024-12/package-descriptor",
+  "files": {
+    "operate.json": "content/operate.json",
+    "entry-points.json": "content/entry-points.json",
+    "bindings.json": "content/bindings_v2.json",
+    "new.bpmn": "content/new.bpmn",
+    "new.flow": "flow_files/new.flow"
+  },
+  "maestroPackaging": {
+    "version": 4,
+    "fingerprint": "c756fbc03e31ed1a2d3960faa168ea16dad69d521cd020f46552237e8344b949",
+    "build": "7abb1a5"
+  }
+}

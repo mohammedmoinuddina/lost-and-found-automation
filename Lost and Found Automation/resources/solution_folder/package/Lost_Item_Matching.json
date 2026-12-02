@@ -1,0 +1,26 @@
+{
+  "docVersion": "1.0.0",
+  "resource": {
+    "name": "Lost Item Matching",
+    "kind": "package",
+    "apiVersion": "orchestrator.uipath.com/v1",
+    "projectKey": "ed287ce9-5854-47bc-9651-c7f51a943ed0",
+    "isOverridable": true,
+    "dependencies": [],
+    "runtimeDependencies": [],
+    "files": [],
+    "folders": [
+      {
+        "fullyQualifiedName": "solution_folder"
+      }
+    ],
+    "spec": {
+      "fileName": null,
+      "fileReference": null,
+      "name": "Lost Item Matching",
+      "description": null
+    },
+    "locks": [],
+    "key": "ee21de89-91d4-4061-87a5-9c1fa4d343d1"
+  }
+}

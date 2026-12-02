@@ -1,0 +1,4543 @@
+{
+  "id": "lost-item-matching",
+  "version": "1.9",
+  "name": "Lost Item Matching",
+  "runtime": "maestro",
+  "nodes": [
+    {
+      "id": "lostItemReportForm",
+      "type": "core.trigger.form",
+      "typeVersion": "1.0",
+      "display": {
+        "label": "Form trigger",
+        "icon": "clipboardList",
+        "subLabel": ""
+      },
+      "inputs": {
+        "entryPointId": "0b8b7424-0102-4000-8000-0a893b740102",
+        "schema": {
+          "fields": [
+            {
+              "id": "studentName",
+              "type": "string",
+              "label": "Student name",
+              "direction": "output",
+              "required": true
+            },
+            {
+              "id": "studentEmail",
+              "type": "string",
+              "label": "Student email",
+              "direction": "output",
+              "required": true
+            },
+            {
+              "id": "itemDescription",
+              "type": "string",
+              "label": "Item description",
+              "direction": "output",
+              "required": true
+            },
+            {
+              "id": "itemCategory",
+              "type": "string",
+              "label": "Item category",
+              "direction": "output",
+              "required": true
+            },
+            {
+              "id": "lostLocation",
+              "type": "string",
+              "label": "Lost location",
+              "direction": "output",
+              "required": true
+            },
+            {
+              "id": "roomNumber",
+              "type": "string",
+              "label": "Room number",
+              "direction": "output",
+              "required": true
+            },
+            {
+              "id": "dateLost",
+              "type": "string",
+              "label": "Date lost",
+              "direction": "output",
+              "required": true
+            },
+            {
+              "id": "colorBrandMarks",
+              "type": "string",
+              "label": "Color brand marks",
+              "direction": "output",
+              "required": true
+            }
+          ],
+          "outcomes": [
+            {
+              "id": "submit",
+              "name": "Submit",
+              "action": "Continue",
+              "isPrimary": true
+            }
+          ],
+          "title": "Quick Approval",
+          "schemaId": "398137bd-1256-4a48-bb1d-b49b0f51fbe0"
+        }
+      },
+      "outputs": {
+        "output": {
+          "type": "object",
+          "description": "Data submitted through the trigger form.",
+          "source": "null",
+          "var": "output"
+        }
+      },
+      "uniqueId": "22345736-9c29-4935-a1a9-b5d1060344d4"
+    },
+    {
+      "id": "receiveLostItemReport",
+      "type": "core.action.script",
+      "typeVersion": "1.1",
+      "display": {
+        "label": "receiveLostItemReport",
+        "icon": "code"
+      },
+      "inputs": {
+        "script": "return { received: true, description: $vars.lostItemReportForm.output.itemDescription };"
+      },
+      "outputs": {
+        "output": {
+          "type": "object",
+          "description": "The return value of the script",
+          "source": "=result.response",
+          "var": "output",
+          "properties": {
+            "received": {
+              "type": "boolean"
+            },
+            "description": {
+              "type": "string"
+            }
+          }
+        },
+        "error": {
+          "type": "object",
+          "description": "Error information if the node fails",
+          "source": "=Error",
+          "var": "error",
+          "schema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "detail",
+              "category",
+              "status"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Error code as a string"
+              },
+              "message": {
+                "type": "string",
+                "description": "High-level error message"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Detailed error description"
+              },
+              "category": {
+                "type": "string",
+                "description": "Error category"
+              },
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "uniqueId": "c70aaf96-3881-4212-af5e-a80a0158d4a3"
+    },
+    {
+      "id": "lostItemMatchingAgent",
+      "type": "uipath.agent.autonomous",
+      "typeVersion": "1.4",
+      "display": {
+        "label": "lostItemMatchingAgent",
+        "icon": "autonomous-agent",
+        "subLabel": ""
+      },
+      "inputs": {
+        "systemPrompt": "You are the Lost Item Matching Agent for a college classroom and laboratory lost-and-found system.\nCompare the submitted lost-item report with the sample found-item list below using category, color, brand, identifying marks, location, and date when available.\nReturn a result conforming to the output schema. matchStatus must be exactly LIKELY_MATCH, UNCERTAIN, NO_MATCH, or TOO_VAGUE. matchedItemId must be the matching F-item ID or an empty string. confidence is an integer from 0 to 100. reasoning explains the comparison. missingDetails lists details needed for a better comparison or an empty string.\nUse TOO_VAGUE when the description is too short or generic to compare, such as \"my bag\" or \"a bottle\". Otherwise use LIKELY_MATCH at confidence 80 or above, UNCERTAIN from 50 through 79, and NO_MATCH below 50.\n\nSample found items:\n\nF001 | Calculator | Black Casio fx-991 | found in Physics Lab\nF002 | Lab coat | White, size M | found in Chemistry Lab\nF003 | Water bottle | Blue Milton | found in Classroom 304\nF004 | Charger | Black Dell laptop charger | found in Room 210\nF005 | Safety goggles | Clear, scratched left lens | found in Physics Lab\nF006 | Notebook | Red, name \"Rahul\" on cover | found in Classroom 101\nF007 | USB drive | Silver SanDisk 32GB | found in Computer Lab\n",
+        "userPrompt": "Student name: {{input.lostItemReportForm__output__studentName}}\nStudent email: {{input.lostItemReportForm__output__studentEmail}}\nItem description: {{input.lostItemReportForm__output__itemDescription}}\nItem category: {{input.lostItemReportForm__output__itemCategory}}\nLost location: {{input.lostItemReportForm__output__lostLocation}}\nRoom number: {{input.lostItemReportForm__output__roomNumber}}\nDate lost: {{input.lostItemReportForm__output__dateLost}}\nColor, brand, and identifying marks: {{input.lostItemReportForm__output__colorBrandMarks}}",
+        "model": "gpt-5.4",
+        "mode": "standard",
+        "temperature": 0,
+        "maxTokenPerResponse": 16384,
+        "maxIterations": 25,
+        "isConversational": false,
+        "guardrails": [],
+        "name": "lostItemMatchingAgent",
+        "agentInputVariables": [
+          {
+            "id": "lostItemReportForm__output__studentName",
+            "type": "string",
+            "binding": "=js:$vars.lostItemReportForm.output.studentName"
+          },
+          {
+            "id": "lostItemReportForm__output__studentEmail",
+            "type": "string",
+            "binding": "=js:$vars.lostItemReportForm.output.studentEmail"
+          },
+          {
+            "id": "lostItemReportForm__output__itemDescription",
+            "type": "string",
+            "binding": "=js:$vars.lostItemReportForm.output.itemDescription"
+          },
+          {
+            "id": "lostItemReportForm__output__itemCategory",
+            "type": "string",
+            "binding": "=js:$vars.lostItemReportForm.output.itemCategory"
+          },
+          {
+            "id": "lostItemReportForm__output__lostLocation",
+            "type": "string",
+            "binding": "=js:$vars.lostItemReportForm.output.lostLocation"
+          },
+          {
+            "id": "lostItemReportForm__output__roomNumber",
+            "type": "string",
+            "binding": "=js:$vars.lostItemReportForm.output.roomNumber"
+          },
+          {
+            "id": "lostItemReportForm__output__dateLost",
+            "type": "string",
+            "binding": "=js:$vars.lostItemReportForm.output.dateLost"
+          },
+          {
+            "id": "lostItemReportForm__output__colorBrandMarks",
+            "type": "string",
+            "binding": "=js:$vars.lostItemReportForm.output.colorBrandMarks"
+          }
+        ],
+        "agentOutputVariables": [
+          {
+            "id": "matchStatus",
+            "type": "string"
+          },
+          {
+            "id": "matchedItemId",
+            "type": "string"
+          },
+          {
+            "id": "confidence",
+            "type": "number"
+          },
+          {
+            "id": "reasoning",
+            "type": "string"
+          },
+          {
+            "id": "missingDetails",
+            "type": "string"
+          }
+        ],
+        "source": "bac4d800-0937-407a-9426-4b9cda69f95a",
+        "modelMaxTokens": 128000
+      },
+      "outputs": {
+        "error": {
+          "type": "object",
+          "description": "Error information if the node fails",
+          "source": "=Error",
+          "var": "error",
+          "schema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "detail",
+              "category",
+              "status"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Error code as a string"
+              },
+              "message": {
+                "type": "string",
+                "description": "High-level error message"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Detailed error description"
+              },
+              "category": {
+                "type": "string",
+                "description": "Error category"
+              },
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "uniqueId": "1fcea8c1-03fd-432d-b76e-cb06a34d0474"
+    },
+    {
+      "id": "generateLostReportId",
+      "type": "core.action.script",
+      "typeVersion": "1.1",
+      "display": {
+        "label": "generateLostReportId",
+        "icon": "code"
+      },
+      "inputs": {
+        "script": "return \"LR-\" + randomUUID();"
+      },
+      "outputs": {
+        "output": {
+          "type": "string",
+          "description": "The return value of the script",
+          "source": "=result.response",
+          "var": "output"
+        },
+        "error": {
+          "type": "object",
+          "description": "Error information if the node fails",
+          "source": "=Error",
+          "var": "error",
+          "schema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "detail",
+              "category",
+              "status"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Error code as a string"
+              },
+              "message": {
+                "type": "string",
+                "description": "High-level error message"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Detailed error description"
+              },
+              "category": {
+                "type": "string",
+                "description": "Error category"
+              },
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "uniqueId": "f83460ee-a0a3-4a98-90e7-10dc63d0fcf6"
+    },
+    {
+      "id": "saveLostItemReport",
+      "type": "core.datafabric.create",
+      "typeVersion": "1.4",
+      "display": {
+        "label": "saveLostItemReport",
+        "icon": "layers-arrow-up-right"
+      },
+      "inputs": {
+        "entityConfig": {
+          "entityName": "LostItemReports",
+          "fieldValues": [
+            {
+              "field": "ReportId",
+              "value": "=js:$vars.generateLostReportId.output"
+            },
+            {
+              "field": "StudentName",
+              "value": "=js:$vars.lostItemReportForm.output.studentName"
+            },
+            {
+              "field": "StudentEmail",
+              "value": "=js:$vars.lostItemReportForm.output.studentEmail"
+            },
+            {
+              "field": "ItemDescription",
+              "value": "=js:$vars.lostItemReportForm.output.itemDescription"
+            },
+            {
+              "field": "ItemCategory",
+              "value": "=js:$vars.lostItemReportForm.output.itemCategory"
+            },
+            {
+              "field": "LostLocation",
+              "value": "=js:$vars.lostItemReportForm.output.lostLocation"
+            },
+            {
+              "field": "RoomNumber",
+              "value": "=js:$vars.lostItemReportForm.output.roomNumber"
+            },
+            {
+              "field": "DateLost",
+              "value": "=js:$vars.lostItemReportForm.output.dateLost"
+            },
+            {
+              "field": "ColorBrandMarks",
+              "value": "=js:$vars.lostItemReportForm.output.colorBrandMarks"
+            },
+            {
+              "field": "MatchStatus",
+              "value": "=js:$vars.lostItemMatchingAgent.output.matchStatus"
+            },
+            {
+              "field": "MatchedItemId",
+              "value": "=js:$vars.lostItemMatchingAgent.output.matchedItemId"
+            },
+            {
+              "field": "MatchConfidence",
+              "value": "=js:$vars.lostItemMatchingAgent.output.confidence"
+            },
+            {
+              "field": "MatchReasoning",
+              "value": "=js:$vars.lostItemMatchingAgent.output.reasoning"
+            },
+            {
+              "field": "MissingDetails",
+              "value": "=js:$vars.lostItemMatchingAgent.output.missingDetails"
+            },
+            {
+              "field": "ReportStatus",
+              "value": "Open"
+            }
+          ]
+        }
+      },
+      "outputs": {
+        "output": {
+          "type": "jsonSchema",
+          "description": "Entity record created by this node",
+          "source": "=response",
+          "var": "output"
+        }
+      },
+      "uniqueId": "de91477f-a4bf-4ebe-93d2-6767b9a98e18"
+    },
+    {
+      "id": "determineCollectionPoint",
+      "type": "core.action.script",
+      "typeVersion": "1.1",
+      "display": {
+        "label": "determineCollectionPoint",
+        "icon": "code"
+      },
+      "inputs": {
+        "script": "return $vars.lostItemReportForm.output.lostLocation === \"Classroom\" ? \"Admin Office\" : \"Lab Store\";"
+      },
+      "outputs": {
+        "output": {
+          "type": "string",
+          "description": "The return value of the script",
+          "source": "=result.response",
+          "var": "output"
+        },
+        "error": {
+          "type": "object",
+          "description": "Error information if the node fails",
+          "source": "=Error",
+          "var": "error",
+          "schema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "detail",
+              "category",
+              "status"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Error code as a string"
+              },
+              "message": {
+                "type": "string",
+                "description": "High-level error message"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Detailed error description"
+              },
+              "category": {
+                "type": "string",
+                "description": "Error category"
+              },
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "uniqueId": "7ea6b24d-bb2e-47f5-abb5-6e7670a560ed"
+    },
+    {
+      "id": "matchStatusGateway",
+      "type": "core.logic.switch",
+      "typeVersion": "1.4",
+      "display": {
+        "label": "matchStatusGateway",
+        "icon": "between-horizontal-start"
+      },
+      "inputs": {
+        "cases": [
+          {
+            "id": "case_1",
+            "label": "Likely match",
+            "expression": "$vars.lostItemMatchingAgent.output.matchStatus === \"LIKELY_MATCH\""
+          },
+          {
+            "id": "case_2",
+            "label": "Uncertain match",
+            "expression": "$vars.lostItemMatchingAgent.output.matchStatus === \"UNCERTAIN\""
+          },
+          {
+            "id": "case_3",
+            "label": "No match",
+            "expression": "$vars.lostItemMatchingAgent.output.matchStatus === \"NO_MATCH\""
+          },
+          {
+            "id": "case_4",
+            "label": "More details required",
+            "expression": "$vars.lostItemMatchingAgent.output.matchStatus === \"TOO_VAGUE\""
+          }
+        ],
+        "defaultBranch": {
+          "enabled": true,
+          "label": "Default"
+        }
+      },
+      "uniqueId": "bf9b914d-f708-4717-82bd-9ccc4331fa1f"
+    },
+    {
+      "id": "composeLikelyMatchEmail",
+      "type": "core.action.script",
+      "typeVersion": "1.1",
+      "display": {
+        "label": "composeLikelyMatchEmail",
+        "icon": "code"
+      },
+      "inputs": {
+        "script": "return {\n  subject: \"Likely lost-item match found\",\n  body: \"Hello \" + $vars.lostItemReportForm.output.studentName + \",\\n\\nA likely match was found for your lost item. Item ID: \" + $vars.lostItemMatchingAgent.output.matchedItemId + \". Collect it at the \" + $vars.determineCollectionPoint.output + \".\\n\\nPlease bring your student ID.\"\n};"
+      },
+      "outputs": {
+        "output": {
+          "type": "object",
+          "description": "The return value of the script",
+          "source": "=result.response",
+          "var": "output",
+          "properties": {
+            "subject": {
+              "type": "string"
+            },
+            "body": {
+              "type": "string"
+            }
+          }
+        },
+        "error": {
+          "type": "object",
+          "description": "Error information if the node fails",
+          "source": "=Error",
+          "var": "error",
+          "schema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "detail",
+              "category",
+              "status"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Error code as a string"
+              },
+              "message": {
+                "type": "string",
+                "description": "High-level error message"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Detailed error description"
+              },
+              "category": {
+                "type": "string",
+                "description": "Error category"
+              },
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "uniqueId": "fb45d653-76f1-4c3c-91b8-b1b59120773e"
+    },
+    {
+      "id": "sendLikelyMatchEmail",
+      "type": "uipath.connector.uipath-google-gmail.send-email",
+      "typeVersion": "1.0.0",
+      "display": {
+        "label": "sendLikelyMatchEmail",
+        "icon": "https://cloud.uipath.com/4e4990a9-8afc-4682-aa12-09bf7af7639a/studio_/typecache/icons/70091673b4573a26ec5090fa697c3bf61a0bedf4c77a302986b69d53bea30191.svg"
+      },
+      "inputs": {
+        "detail": {
+          "connector": "uipath-google-gmail",
+          "method": "POST",
+          "endpoint": "/SendEmail",
+          "objectName": "SendEmail",
+          "inputMetadata": {
+            "type": "multipart",
+            "multipart": {
+              "bodyFieldName": "body"
+            }
+          },
+          "errorState": {
+            "hasError": false
+          },
+          "telemetryData": {
+            "connectorKey": "uipath-google-gmail",
+            "connectorName": "Gmail"
+          },
+          "configuration": "=jsonString:{\"essentialConfiguration\":{\"customFieldsRequestDetails\":null,\"executionType\":null,\"operation\":\"create\",\"packageVersion\":\"1.0.0\",\"connectorVersion\":null,\"unifiedTypesCompatible\":true,\"savedFilterTrees\":null,\"objectName\":\"SendEmail\",\"httpMethod\":\"POST\",\"instanceParameters\":{\"connectorKey\":\"uipath-google-gmail\",\"objectName\":\"SendEmail\",\"httpMethod\":\"POST\",\"activityType\":\"Curated\",\"version\":\"1.0.0\",\"supportsStreaming\":false,\"subType\":\"standard\"},\"path\":\"/SendEmail\"}}",
+          "uiPathActivityTypeId": "f2a5320d-a0d1-3aec-af8f-5b16ad9665a0",
+          "connectionId": "f67e5167-53a3-4079-90f7-7f02e5fd9b55",
+          "connectionResourceId": "f67e5167-53a3-4079-90f7-7f02e5fd9b55",
+          "connectionFolderKey": "9ce62764-2547-4c02-9c57-d3ad94d1dc44",
+          "bodyParameters": {
+            "Body": "=js:$vars.composeLikelyMatchEmail.output.body",
+            "Subject": "=js:$vars.composeLikelyMatchEmail.output.subject",
+            "To": "=js:$vars.lostItemReportForm.output.studentEmail"
+          },
+          "queryParameters": {
+            "SaveAsDraft": false
+          },
+          "multipartParameters": [
+            {
+              "name": "file",
+              "dataType": "file"
+            },
+            {
+              "name": "body",
+              "dataType": "string"
+            }
+          ]
+        }
+      },
+      "outputs": {
+        "output": {
+          "type": "object",
+          "description": "The return value of the connector.",
+          "source": "=result.response",
+          "var": "output"
+        },
+        "error": {
+          "type": "object",
+          "description": "Error information if the node fails",
+          "source": "=Error",
+          "var": "error",
+          "schema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "detail",
+              "category",
+              "status"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Error code as a string"
+              },
+              "message": {
+                "type": "string",
+                "description": "High-level error message"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Detailed error description"
+              },
+              "category": {
+                "type": "string",
+                "description": "Error category"
+              },
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "uniqueId": "2703d81e-745c-435a-81dc-6172d7b97b79"
+    },
+    {
+      "id": "end",
+      "type": "core.control.end",
+      "typeVersion": "1.0",
+      "display": {
+        "label": "End",
+        "icon": "circle-check"
+      },
+      "inputs": {},
+      "uniqueId": "87a87285-17ee-45cf-a8ac-402b82f8e98d"
+    },
+    {
+      "id": "uncertainMatchStaffReview",
+      "type": "uipath.human-in-the-loop",
+      "typeVersion": "1.7",
+      "display": {
+        "label": "uncertainMatchStaffReview",
+        "icon": "users"
+      },
+      "inputs": {
+        "type": "quick",
+        "title": "Same-day staff review: uncertain lost-item match",
+        "priority": "High",
+        "labels": "Lost-and-Found,Same-Day-Review",
+        "recipient": {
+          "channels": [
+            "Email",
+            "ActionCenter"
+          ],
+          "connections": {},
+          "assignee": {
+            "type": "group"
+          }
+        },
+        "schema": {
+          "schemaId": "6cd8023b-8181-5115-a028-b18f46e03b53",
+          "fields": [
+            {
+              "id": "studentName",
+              "label": "studentName",
+              "type": "string",
+              "direction": "input",
+              "binding": "vars.lostItemReportForm.output.studentName"
+            },
+            {
+              "id": "studentEmail",
+              "label": "studentEmail",
+              "type": "string",
+              "direction": "input",
+              "binding": "vars.lostItemReportForm.output.studentEmail"
+            },
+            {
+              "id": "submittedDescription",
+              "label": "submittedDescription",
+              "type": "string",
+              "direction": "input",
+              "binding": "vars.lostItemReportForm.output.itemDescription"
+            },
+            {
+              "id": "matchedItemId",
+              "label": "matchedItemId",
+              "type": "string",
+              "direction": "input",
+              "binding": "vars.lostItemMatchingAgent.output.matchedItemId"
+            },
+            {
+              "id": "confidence",
+              "label": "confidence",
+              "type": "number",
+              "direction": "input",
+              "binding": "vars.lostItemMatchingAgent.output.confidence"
+            },
+            {
+              "id": "reasoning",
+              "label": "reasoning",
+              "type": "string",
+              "direction": "input",
+              "binding": "vars.lostItemMatchingAgent.output.reasoning"
+            }
+          ],
+          "outcomes": [
+            {
+              "id": "approve",
+              "name": "Approve",
+              "type": "string",
+              "isPrimary": true,
+              "action": "Continue"
+            },
+            {
+              "id": "reject",
+              "name": "Reject",
+              "type": "string",
+              "isPrimary": false,
+              "action": "Continue"
+            }
+          ]
+        }
+      },
+      "outputs": {
+        "output": {
+          "type": "object",
+          "description": "Task result data",
+          "descriptionKey": "hitlOutputBuilder_taskResultData_description",
+          "source": "=result",
+          "var": "output",
+          "properties": {
+            "Action": {
+              "type": "string",
+              "enum": [
+                "Approve",
+                "Reject"
+              ],
+              "default": "Approve"
+            }
+          }
+        },
+        "status": {
+          "type": "string",
+          "description": "Task completion status",
+          "descriptionKey": "hitlOutputBuilder_taskCompletionStatus_description",
+          "source": "=result.Action",
+          "var": "status",
+          "enum": [
+            "Approve",
+            "Reject"
+          ],
+          "default": "Approve"
+        },
+        "error": {
+          "type": "object",
+          "description": "Error information if the node fails",
+          "source": "=Error",
+          "var": "error",
+          "schema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "detail",
+              "category",
+              "status"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Error code as a string"
+              },
+              "message": {
+                "type": "string",
+                "description": "High-level error message"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Detailed error description"
+              },
+              "category": {
+                "type": "string",
+                "description": "Error category"
+              },
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "uniqueId": "5896a9f1-01ff-490c-822b-a2c499f39e23"
+    },
+    {
+      "id": "composeApprovedMatchEmail",
+      "type": "core.action.script",
+      "typeVersion": "1.1",
+      "display": {
+        "label": "composeApprovedMatchEmail",
+        "icon": "code"
+      },
+      "inputs": {
+        "script": "return {\n  subject: \"Lost-item match approved\",\n  body: \"Hello \" + $vars.lostItemReportForm.output.studentName + \",\\n\\nStaff confirmed a likely match for item \" + $vars.lostItemMatchingAgent.output.matchedItemId + \". Collect it at the \" + $vars.determineCollectionPoint.output + \".\\n\\nPlease bring your student ID.\"\n};"
+      },
+      "outputs": {
+        "output": {
+          "type": "object",
+          "description": "The return value of the script",
+          "source": "=result.response",
+          "var": "output",
+          "properties": {
+            "subject": {
+              "type": "string"
+            },
+            "body": {
+              "type": "string"
+            }
+          }
+        },
+        "error": {
+          "type": "object",
+          "description": "Error information if the node fails",
+          "source": "=Error",
+          "var": "error",
+          "schema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "detail",
+              "category",
+              "status"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Error code as a string"
+              },
+              "message": {
+                "type": "string",
+                "description": "High-level error message"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Detailed error description"
+              },
+              "category": {
+                "type": "string",
+                "description": "Error category"
+              },
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "uniqueId": "3dd646b9-7633-4a4d-a62c-a2b301ae099d"
+    },
+    {
+      "id": "sendApprovedMatchEmail",
+      "type": "uipath.connector.uipath-google-gmail.send-email",
+      "typeVersion": "1.0.0",
+      "display": {
+        "label": "sendApprovedMatchEmail",
+        "icon": "https://cloud.uipath.com/4e4990a9-8afc-4682-aa12-09bf7af7639a/studio_/typecache/icons/70091673b4573a26ec5090fa697c3bf61a0bedf4c77a302986b69d53bea30191.svg"
+      },
+      "inputs": {
+        "detail": {
+          "connector": "uipath-google-gmail",
+          "method": "POST",
+          "endpoint": "/SendEmail",
+          "objectName": "SendEmail",
+          "inputMetadata": {
+            "type": "multipart",
+            "multipart": {
+              "bodyFieldName": "body"
+            }
+          },
+          "errorState": {
+            "hasError": false
+          },
+          "telemetryData": {
+            "connectorKey": "uipath-google-gmail",
+            "connectorName": "Gmail"
+          },
+          "configuration": "=jsonString:{\"essentialConfiguration\":{\"customFieldsRequestDetails\":null,\"executionType\":null,\"operation\":\"create\",\"packageVersion\":\"1.0.0\",\"connectorVersion\":null,\"unifiedTypesCompatible\":true,\"savedFilterTrees\":null,\"objectName\":\"SendEmail\",\"httpMethod\":\"POST\",\"instanceParameters\":{\"connectorKey\":\"uipath-google-gmail\",\"objectName\":\"SendEmail\",\"httpMethod\":\"POST\",\"activityType\":\"Curated\",\"version\":\"1.0.0\",\"supportsStreaming\":false,\"subType\":\"standard\"},\"path\":\"/SendEmail\"}}",
+          "uiPathActivityTypeId": "f2a5320d-a0d1-3aec-af8f-5b16ad9665a0",
+          "connectionId": "f67e5167-53a3-4079-90f7-7f02e5fd9b55",
+          "connectionResourceId": "f67e5167-53a3-4079-90f7-7f02e5fd9b55",
+          "connectionFolderKey": "9ce62764-2547-4c02-9c57-d3ad94d1dc44",
+          "bodyParameters": {
+            "Body": "=js:$vars.composeApprovedMatchEmail.output.body",
+            "Subject": "=js:$vars.composeApprovedMatchEmail.output.subject",
+            "To": "=js:$vars.lostItemReportForm.output.studentEmail"
+          },
+          "queryParameters": {
+            "SaveAsDraft": false
+          },
+          "multipartParameters": [
+            {
+              "name": "file",
+              "dataType": "file"
+            },
+            {
+              "name": "body",
+              "dataType": "string"
+            }
+          ]
+        }
+      },
+      "outputs": {
+        "output": {
+          "type": "object",
+          "description": "The return value of the connector.",
+          "source": "=result.response",
+          "var": "output"
+        },
+        "error": {
+          "type": "object",
+          "description": "Error information if the node fails",
+          "source": "=Error",
+          "var": "error",
+          "schema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "detail",
+              "category",
+              "status"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Error code as a string"
+              },
+              "message": {
+                "type": "string",
+                "description": "High-level error message"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Detailed error description"
+              },
+              "category": {
+                "type": "string",
+                "description": "Error category"
+              },
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "uniqueId": "431b931d-6758-4fc8-97f8-ac08db498dc5"
+    },
+    {
+      "id": "end2",
+      "type": "core.control.end",
+      "typeVersion": "1.0",
+      "display": {
+        "label": "End",
+        "icon": "circle-check"
+      },
+      "inputs": {},
+      "uniqueId": "85572553-cfc0-4eac-a8ac-0fb52412cd71"
+    },
+    {
+      "id": "composeRejectedMatchEmail",
+      "type": "core.action.script",
+      "typeVersion": "1.1",
+      "display": {
+        "label": "composeRejectedMatchEmail",
+        "icon": "code"
+      },
+      "inputs": {
+        "script": "return {\n  subject: \"Lost-item match not confirmed\",\n  body: \"Hello \" + $vars.lostItemReportForm.output.studentName + \",\\n\\nStaff could not confirm the proposed match yet. No match was found for now; your report remains saved for follow-up.\"\n};"
+      },
+      "outputs": {
+        "output": {
+          "type": "object",
+          "description": "The return value of the script",
+          "source": "=result.response",
+          "var": "output",
+          "properties": {
+            "subject": {
+              "type": "string"
+            },
+            "body": {
+              "type": "string"
+            }
+          }
+        },
+        "error": {
+          "type": "object",
+          "description": "Error information if the node fails",
+          "source": "=Error",
+          "var": "error",
+          "schema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "detail",
+              "category",
+              "status"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Error code as a string"
+              },
+              "message": {
+                "type": "string",
+                "description": "High-level error message"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Detailed error description"
+              },
+              "category": {
+                "type": "string",
+                "description": "Error category"
+              },
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "uniqueId": "69b6bccb-ef78-4f88-b61b-260a5a9545b6"
+    },
+    {
+      "id": "sendRejectedMatchEmail",
+      "type": "uipath.connector.uipath-google-gmail.send-email",
+      "typeVersion": "1.0.0",
+      "display": {
+        "label": "sendRejectedMatchEmail",
+        "icon": "https://cloud.uipath.com/4e4990a9-8afc-4682-aa12-09bf7af7639a/studio_/typecache/icons/70091673b4573a26ec5090fa697c3bf61a0bedf4c77a302986b69d53bea30191.svg"
+      },
+      "inputs": {
+        "detail": {
+          "connector": "uipath-google-gmail",
+          "method": "POST",
+          "endpoint": "/SendEmail",
+          "objectName": "SendEmail",
+          "inputMetadata": {
+            "type": "multipart",
+            "multipart": {
+              "bodyFieldName": "body"
+            }
+          },
+          "errorState": {
+            "hasError": false
+          },
+          "telemetryData": {
+            "connectorKey": "uipath-google-gmail",
+            "connectorName": "Gmail"
+          },
+          "configuration": "=jsonString:{\"essentialConfiguration\":{\"customFieldsRequestDetails\":null,\"executionType\":null,\"operation\":\"create\",\"packageVersion\":\"1.0.0\",\"connectorVersion\":null,\"unifiedTypesCompatible\":true,\"savedFilterTrees\":null,\"objectName\":\"SendEmail\",\"httpMethod\":\"POST\",\"instanceParameters\":{\"connectorKey\":\"uipath-google-gmail\",\"objectName\":\"SendEmail\",\"httpMethod\":\"POST\",\"activityType\":\"Curated\",\"version\":\"1.0.0\",\"supportsStreaming\":false,\"subType\":\"standard\"},\"path\":\"/SendEmail\"}}",
+          "uiPathActivityTypeId": "f2a5320d-a0d1-3aec-af8f-5b16ad9665a0",
+          "connectionId": "f67e5167-53a3-4079-90f7-7f02e5fd9b55",
+          "connectionResourceId": "f67e5167-53a3-4079-90f7-7f02e5fd9b55",
+          "connectionFolderKey": "9ce62764-2547-4c02-9c57-d3ad94d1dc44",
+          "bodyParameters": {
+            "Body": "=js:$vars.composeRejectedMatchEmail.output.body",
+            "Subject": "=js:$vars.composeRejectedMatchEmail.output.subject",
+            "To": "=js:$vars.lostItemReportForm.output.studentEmail"
+          },
+          "queryParameters": {
+            "SaveAsDraft": false
+          },
+          "multipartParameters": [
+            {
+              "name": "file",
+              "dataType": "file"
+            },
+            {
+              "name": "body",
+              "dataType": "string"
+            }
+          ]
+        }
+      },
+      "outputs": {
+        "output": {
+          "type": "object",
+          "description": "The return value of the connector.",
+          "source": "=result.response",
+          "var": "output"
+        },
+        "error": {
+          "type": "object",
+          "description": "Error information if the node fails",
+          "source": "=Error",
+          "var": "error",
+          "schema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "detail",
+              "category",
+              "status"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Error code as a string"
+              },
+              "message": {
+                "type": "string",
+                "description": "High-level error message"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Detailed error description"
+              },
+              "category": {
+                "type": "string",
+                "description": "Error category"
+              },
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "uniqueId": "9987a75d-fc3a-4c3e-ab4a-b826bcfa5328"
+    },
+    {
+      "id": "end3",
+      "type": "core.control.end",
+      "typeVersion": "1.0",
+      "display": {
+        "label": "End",
+        "icon": "circle-check"
+      },
+      "inputs": {},
+      "uniqueId": "c0417fea-4938-4a3f-8302-9bdcf0dbf816"
+    },
+    {
+      "id": "composeNoMatchEmail",
+      "type": "core.action.script",
+      "typeVersion": "1.1",
+      "display": {
+        "label": "composeNoMatchEmail",
+        "icon": "code"
+      },
+      "inputs": {
+        "script": "return {\n  subject: \"No lost-item match found\",\n  body: \"Hello \" + $vars.lostItemReportForm.output.studentName + \",\\n\\nNo match was found for your report. Your report has been saved for future follow-up.\"\n};"
+      },
+      "outputs": {
+        "output": {
+          "type": "object",
+          "description": "The return value of the script",
+          "source": "=result.response",
+          "var": "output",
+          "properties": {
+            "subject": {
+              "type": "string"
+            },
+            "body": {
+              "type": "string"
+            }
+          }
+        },
+        "error": {
+          "type": "object",
+          "description": "Error information if the node fails",
+          "source": "=Error",
+          "var": "error",
+          "schema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "detail",
+              "category",
+              "status"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Error code as a string"
+              },
+              "message": {
+                "type": "string",
+                "description": "High-level error message"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Detailed error description"
+              },
+              "category": {
+                "type": "string",
+                "description": "Error category"
+              },
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "uniqueId": "d61f0eea-2a20-4792-b8e3-827f3a3f50be"
+    },
+    {
+      "id": "sendNoMatchEmail",
+      "type": "uipath.connector.uipath-google-gmail.send-email",
+      "typeVersion": "1.0.0",
+      "display": {
+        "label": "sendNoMatchEmail",
+        "icon": "https://cloud.uipath.com/4e4990a9-8afc-4682-aa12-09bf7af7639a/studio_/typecache/icons/70091673b4573a26ec5090fa697c3bf61a0bedf4c77a302986b69d53bea30191.svg"
+      },
+      "inputs": {
+        "detail": {
+          "connector": "uipath-google-gmail",
+          "method": "POST",
+          "endpoint": "/SendEmail",
+          "objectName": "SendEmail",
+          "inputMetadata": {
+            "type": "multipart",
+            "multipart": {
+              "bodyFieldName": "body"
+            }
+          },
+          "errorState": {
+            "hasError": false
+          },
+          "telemetryData": {
+            "connectorKey": "uipath-google-gmail",
+            "connectorName": "Gmail"
+          },
+          "configuration": "=jsonString:{\"essentialConfiguration\":{\"customFieldsRequestDetails\":null,\"executionType\":null,\"operation\":\"create\",\"packageVersion\":\"1.0.0\",\"connectorVersion\":null,\"unifiedTypesCompatible\":true,\"savedFilterTrees\":null,\"objectName\":\"SendEmail\",\"httpMethod\":\"POST\",\"instanceParameters\":{\"connectorKey\":\"uipath-google-gmail\",\"objectName\":\"SendEmail\",\"httpMethod\":\"POST\",\"activityType\":\"Curated\",\"version\":\"1.0.0\",\"supportsStreaming\":false,\"subType\":\"standard\"},\"path\":\"/SendEmail\"}}",
+          "uiPathActivityTypeId": "f2a5320d-a0d1-3aec-af8f-5b16ad9665a0",
+          "connectionId": "f67e5167-53a3-4079-90f7-7f02e5fd9b55",
+          "connectionResourceId": "f67e5167-53a3-4079-90f7-7f02e5fd9b55",
+          "connectionFolderKey": "9ce62764-2547-4c02-9c57-d3ad94d1dc44",
+          "bodyParameters": {
+            "Body": "=js:$vars.composeNoMatchEmail.output.body",
+            "Subject": "=js:$vars.composeNoMatchEmail.output.subject",
+            "To": "=js:$vars.lostItemReportForm.output.studentEmail"
+          },
+          "queryParameters": {
+            "SaveAsDraft": false
+          },
+          "multipartParameters": [
+            {
+              "name": "file",
+              "dataType": "file"
+            },
+            {
+              "name": "body",
+              "dataType": "string"
+            }
+          ]
+        }
+      },
+      "outputs": {
+        "output": {
+          "type": "object",
+          "description": "The return value of the connector.",
+          "source": "=result.response",
+          "var": "output"
+        },
+        "error": {
+          "type": "object",
+          "description": "Error information if the node fails",
+          "source": "=Error",
+          "var": "error",
+          "schema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "detail",
+              "category",
+              "status"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Error code as a string"
+              },
+              "message": {
+                "type": "string",
+                "description": "High-level error message"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Detailed error description"
+              },
+              "category": {
+                "type": "string",
+                "description": "Error category"
+              },
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "uniqueId": "5ebed5d3-518b-4532-a164-27757c15fcaa"
+    },
+    {
+      "id": "end4",
+      "type": "core.control.end",
+      "typeVersion": "1.0",
+      "display": {
+        "label": "End",
+        "icon": "circle-check"
+      },
+      "inputs": {},
+      "uniqueId": "967d7f1e-3314-481c-b8cb-9b5a1c3c83b5"
+    },
+    {
+      "id": "composeMoreDetailsEmail",
+      "type": "core.action.script",
+      "typeVersion": "1.1",
+      "display": {
+        "label": "composeMoreDetailsEmail",
+        "icon": "code"
+      },
+      "inputs": {
+        "script": "return {\n  subject: \"More details needed for your lost-item report\",\n  body: \"Hello \" + $vars.lostItemReportForm.output.studentName + \",\\n\\nPlease provide more details so we can compare your report: color, brand, identifying marks, exact room, and approximate time lost.\"\n};"
+      },
+      "outputs": {
+        "output": {
+          "type": "object",
+          "description": "The return value of the script",
+          "source": "=result.response",
+          "var": "output",
+          "properties": {
+            "subject": {
+              "type": "string"
+            },
+            "body": {
+              "type": "string"
+            }
+          }
+        },
+        "error": {
+          "type": "object",
+          "description": "Error information if the node fails",
+          "source": "=Error",
+          "var": "error",
+          "schema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "detail",
+              "category",
+              "status"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Error code as a string"
+              },
+              "message": {
+                "type": "string",
+                "description": "High-level error message"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Detailed error description"
+              },
+              "category": {
+                "type": "string",
+                "description": "Error category"
+              },
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "uniqueId": "09c0a043-541d-4486-8959-243bea0e787f"
+    },
+    {
+      "id": "sendMoreDetailsEmail",
+      "type": "uipath.connector.uipath-google-gmail.send-email",
+      "typeVersion": "1.0.0",
+      "display": {
+        "label": "sendMoreDetailsEmail",
+        "icon": "https://cloud.uipath.com/4e4990a9-8afc-4682-aa12-09bf7af7639a/studio_/typecache/icons/70091673b4573a26ec5090fa697c3bf61a0bedf4c77a302986b69d53bea30191.svg"
+      },
+      "inputs": {
+        "detail": {
+          "connector": "uipath-google-gmail",
+          "method": "POST",
+          "endpoint": "/SendEmail",
+          "objectName": "SendEmail",
+          "inputMetadata": {
+            "type": "multipart",
+            "multipart": {
+              "bodyFieldName": "body"
+            }
+          },
+          "errorState": {
+            "hasError": false
+          },
+          "telemetryData": {
+            "connectorKey": "uipath-google-gmail",
+            "connectorName": "Gmail"
+          },
+          "configuration": "=jsonString:{\"essentialConfiguration\":{\"customFieldsRequestDetails\":null,\"executionType\":null,\"operation\":\"create\",\"packageVersion\":\"1.0.0\",\"connectorVersion\":null,\"unifiedTypesCompatible\":true,\"savedFilterTrees\":null,\"objectName\":\"SendEmail\",\"httpMethod\":\"POST\",\"instanceParameters\":{\"connectorKey\":\"uipath-google-gmail\",\"objectName\":\"SendEmail\",\"httpMethod\":\"POST\",\"activityType\":\"Curated\",\"version\":\"1.0.0\",\"supportsStreaming\":false,\"subType\":\"standard\"},\"path\":\"/SendEmail\"}}",
+          "uiPathActivityTypeId": "f2a5320d-a0d1-3aec-af8f-5b16ad9665a0",
+          "connectionId": "f67e5167-53a3-4079-90f7-7f02e5fd9b55",
+          "connectionResourceId": "f67e5167-53a3-4079-90f7-7f02e5fd9b55",
+          "connectionFolderKey": "9ce62764-2547-4c02-9c57-d3ad94d1dc44",
+          "bodyParameters": {
+            "Body": "=js:$vars.composeMoreDetailsEmail.output.body",
+            "Subject": "=js:$vars.composeMoreDetailsEmail.output.subject",
+            "To": "=js:$vars.lostItemReportForm.output.studentEmail"
+          },
+          "queryParameters": {
+            "SaveAsDraft": false
+          },
+          "multipartParameters": [
+            {
+              "name": "file",
+              "dataType": "file"
+            },
+            {
+              "name": "body",
+              "dataType": "string"
+            }
+          ]
+        }
+      },
+      "outputs": {
+        "output": {
+          "type": "object",
+          "description": "The return value of the connector.",
+          "source": "=result.response",
+          "var": "output"
+        },
+        "error": {
+          "type": "object",
+          "description": "Error information if the node fails",
+          "source": "=Error",
+          "var": "error",
+          "schema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "detail",
+              "category",
+              "status"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Error code as a string"
+              },
+              "message": {
+                "type": "string",
+                "description": "High-level error message"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Detailed error description"
+              },
+              "category": {
+                "type": "string",
+                "description": "Error category"
+              },
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "uniqueId": "af5819a8-92ec-4119-a830-b279fa7951a3"
+    },
+    {
+      "id": "end5",
+      "type": "core.control.end",
+      "typeVersion": "1.0",
+      "display": {
+        "label": "End",
+        "icon": "circle-check"
+      },
+      "inputs": {},
+      "uniqueId": "b914c2c9-8728-463a-af2a-65cf00c716bd"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge_0",
+      "sourceNodeId": "lostItemReportForm",
+      "sourcePort": "output",
+      "targetNodeId": "receiveLostItemReport",
+      "targetPort": "input"
+    },
+    {
+      "id": "edge_1",
+      "sourceNodeId": "receiveLostItemReport",
+      "sourcePort": "success",
+      "targetNodeId": "lostItemMatchingAgent",
+      "targetPort": "input"
+    },
+    {
+      "id": "edge_2",
+      "sourceNodeId": "lostItemMatchingAgent",
+      "sourcePort": "success",
+      "targetNodeId": "generateLostReportId",
+      "targetPort": "input"
+    },
+    {
+      "id": "edge_3",
+      "sourceNodeId": "generateLostReportId",
+      "sourcePort": "success",
+      "targetNodeId": "saveLostItemReport",
+      "targetPort": "input"
+    },
+    {
+      "id": "edge_4",
+      "sourceNodeId": "saveLostItemReport",
+      "sourcePort": "output",
+      "targetNodeId": "determineCollectionPoint",
+      "targetPort": "input"
+    },
+    {
+      "id": "edge_5",
+      "sourceNodeId": "determineCollectionPoint",
+      "sourcePort": "success",
+      "targetNodeId": "matchStatusGateway",
+      "targetPort": "input"
+    },
+    {
+      "id": "edge_6",
+      "sourceNodeId": "matchStatusGateway",
+      "sourcePort": "case-case_1",
+      "targetNodeId": "composeLikelyMatchEmail",
+      "targetPort": "input"
+    },
+    {
+      "id": "edge_7",
+      "sourceNodeId": "composeLikelyMatchEmail",
+      "sourcePort": "success",
+      "targetNodeId": "sendLikelyMatchEmail",
+      "targetPort": "input"
+    },
+    {
+      "id": "edge_8",
+      "sourceNodeId": "sendLikelyMatchEmail",
+      "sourcePort": "output",
+      "targetNodeId": "end",
+      "targetPort": "input"
+    },
+    {
+      "id": "edge_9",
+      "sourceNodeId": "matchStatusGateway",
+      "sourcePort": "case-case_2",
+      "targetNodeId": "uncertainMatchStaffReview",
+      "targetPort": "input"
+    },
+    {
+      "id": "edge_10",
+      "sourceNodeId": "uncertainMatchStaffReview",
+      "sourcePort": "outcome-approve",
+      "targetNodeId": "composeApprovedMatchEmail",
+      "targetPort": "input"
+    },
+    {
+      "id": "edge_11",
+      "sourceNodeId": "composeApprovedMatchEmail",
+      "sourcePort": "success",
+      "targetNodeId": "sendApprovedMatchEmail",
+      "targetPort": "input"
+    },
+    {
+      "id": "edge_12",
+      "sourceNodeId": "sendApprovedMatchEmail",
+      "sourcePort": "output",
+      "targetNodeId": "end2",
+      "targetPort": "input"
+    },
+    {
+      "id": "edge_13",
+      "sourceNodeId": "uncertainMatchStaffReview",
+      "sourcePort": "outcome-reject",
+      "targetNodeId": "composeRejectedMatchEmail",
+      "targetPort": "input"
+    },
+    {
+      "id": "edge_14",
+      "sourceNodeId": "composeRejectedMatchEmail",
+      "sourcePort": "success",
+      "targetNodeId": "sendRejectedMatchEmail",
+      "targetPort": "input"
+    },
+    {
+      "id": "edge_15",
+      "sourceNodeId": "sendRejectedMatchEmail",
+      "sourcePort": "output",
+      "targetNodeId": "end3",
+      "targetPort": "input"
+    },
+    {
+      "id": "edge_16",
+      "sourceNodeId": "matchStatusGateway",
+      "sourcePort": "case-case_3",
+      "targetNodeId": "composeNoMatchEmail",
+      "targetPort": "input"
+    },
+    {
+      "id": "edge_17",
+      "sourceNodeId": "composeNoMatchEmail",
+      "sourcePort": "success",
+      "targetNodeId": "sendNoMatchEmail",
+      "targetPort": "input"
+    },
+    {
+      "id": "edge_18",
+      "sourceNodeId": "sendNoMatchEmail",
+      "sourcePort": "output",
+      "targetNodeId": "end4",
+      "targetPort": "input"
+    },
+    {
+      "id": "edge_19",
+      "sourceNodeId": "matchStatusGateway",
+      "sourcePort": "case-case_4",
+      "targetNodeId": "composeMoreDetailsEmail",
+      "targetPort": "input"
+    },
+    {
+      "id": "edge_20",
+      "sourceNodeId": "composeMoreDetailsEmail",
+      "sourcePort": "success",
+      "targetNodeId": "sendMoreDetailsEmail",
+      "targetPort": "input"
+    },
+    {
+      "id": "edge_21",
+      "sourceNodeId": "sendMoreDetailsEmail",
+      "sourcePort": "output",
+      "targetNodeId": "end5",
+      "targetPort": "input"
+    }
+  ],
+  "definitions": [
+    {
+      "nodeType": "core.trigger.form",
+      "version": "1.0",
+      "category": "trigger",
+      "description": "Start the process by submitting a form",
+      "tags": [
+        "trigger",
+        "start",
+        "form",
+        "quick-form"
+      ],
+      "sortOrder": 80,
+      "display": {
+        "label": "Form trigger",
+        "icon": "clipboardList",
+        "shape": "circle"
+      },
+      "handleConfiguration": [
+        {
+          "position": "right",
+          "handles": [
+            {
+              "id": "output",
+              "type": "source",
+              "handleType": "output",
+              "showButton": true,
+              "constraints": {
+                "forbiddenTargetCategories": [
+                  "trigger"
+                ]
+              }
+            }
+          ],
+          "visible": true
+        }
+      ],
+      "model": {
+        "type": "bpmn:StartEvent",
+        "entryPointId": true
+      },
+      "inputDefaults": {
+        "schema": {
+          "fields": [],
+          "outcomes": []
+        }
+      },
+      "outputDefinition": {
+        "output": {
+          "type": "object",
+          "description": "Data submitted through the trigger form.",
+          "source": "null",
+          "var": "output"
+        }
+      },
+      "form": {
+        "id": "form-trigger-properties",
+        "title": "Form trigger configuration",
+        "sections": [
+          {
+            "id": "schema",
+            "title": "Form",
+            "collapsible": true,
+            "defaultExpanded": true,
+            "fields": [
+              {
+                "name": "inputs.schema",
+                "type": "custom",
+                "component": "form-trigger-schema-editor",
+                "label": "Form schema",
+                "description": "These fields define the form that starts the process."
+              }
+            ]
+          }
+        ]
+      },
+      "toolbarExtensions": {
+        "design": {
+          "actions": [
+            {
+              "id": "change-trigger-type",
+              "icon": "square-mouse-pointer",
+              "label": "Change trigger type"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "nodeType": "core.action.script",
+      "version": "1.1",
+      "category": "data-operations",
+      "description": "Run custom JavaScript code",
+      "tags": [
+        "code",
+        "javascript",
+        "python"
+      ],
+      "sortOrder": 70,
+      "supportsErrorHandling": true,
+      "display": {
+        "label": "Script",
+        "icon": "code"
+      },
+      "handleConfiguration": [
+        {
+          "position": "left",
+          "handles": [
+            {
+              "id": "input",
+              "type": "target",
+              "handleType": "input"
+            }
+          ]
+        },
+        {
+          "position": "right",
+          "handles": [
+            {
+              "id": "success",
+              "type": "source",
+              "handleType": "output"
+            },
+            {
+              "id": "error",
+              "label": "Error",
+              "type": "source",
+              "handleType": "output",
+              "visible": "{inputs.errorHandlingEnabled}",
+              "constraints": {
+                "maxConnections": 1
+              }
+            }
+          ]
+        },
+        {
+          "position": "top",
+          "customPositionAndOffsets": {
+            "right": 36,
+            "width": 22
+          },
+          "handles": [
+            {
+              "id": "timeout",
+              "label": "Timeout",
+              "type": "source",
+              "handleType": "output",
+              "visible": "{inputs.timeLimitEnabled}",
+              "labelVisibility": "hover"
+            }
+          ],
+          "visible": true
+        }
+      ],
+      "debug": {
+        "runtime": "clientScript"
+      },
+      "model": {
+        "type": "bpmn:ScriptTask"
+      },
+      "inputDefinition": {
+        "type": "object",
+        "properties": {
+          "script": {
+            "type": "string",
+            "minLength": 1,
+            "errorMessage": "Add a script function",
+            "validationSeverity": "warning"
+          }
+        },
+        "required": [
+          "script"
+        ]
+      },
+      "inputDefaults": {
+        "script": ""
+      },
+      "outputDefinition": {
+        "output": {
+          "type": "any",
+          "description": "The return value of the script",
+          "source": "=result.response",
+          "var": "output"
+        },
+        "error": {
+          "type": "object",
+          "description": "Error information if the node fails",
+          "source": "=Error",
+          "var": "error",
+          "schema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "detail",
+              "category",
+              "status"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Error code as a string"
+              },
+              "message": {
+                "type": "string",
+                "description": "High-level error message"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Detailed error description"
+              },
+              "category": {
+                "type": "string",
+                "description": "Error category"
+              },
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "form": {
+        "id": "script-properties",
+        "title": "Script configuration",
+        "sections": [
+          {
+            "id": "script",
+            "title": "Script",
+            "collapsible": true,
+            "defaultExpanded": true,
+            "fields": [
+              {
+                "name": "inputs.script",
+                "type": "custom",
+                "component": "script-editor",
+                "componentProps": {
+                  "language": "javascript",
+                  "returnType": "any",
+                  "validationMode": "script",
+                  "minHeight": 200,
+                  "fillPanel": true,
+                  "placeholder": " // Return any value\nreturn {\n  message: \"Web request response\",\n  data: $vars.httpRequest1.output\n};"
+                },
+                "label": "Code",
+                "description": "JavaScript expression that returns a result"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "nodeType": "uipath.agent.autonomous",
+      "version": "1.4",
+      "category": "agent",
+      "description": "AI agent that completes tasks autonomously",
+      "tags": [
+        "agentic",
+        "ai",
+        "autonomous",
+        "agent"
+      ],
+      "sortOrder": 10,
+      "supportsErrorHandling": true,
+      "display": {
+        "label": "Autonomous agent",
+        "icon": "autonomous-agent",
+        "shape": "rectangle"
+      },
+      "handleConfiguration": [
+        {
+          "position": "top",
+          "handles": [
+            {
+              "id": "escalation",
+              "type": "source",
+              "handleType": "artifact",
+              "label": "Escalations",
+              "showButton": true,
+              "constraints": {
+                "allowedTargets": [
+                  {
+                    "nodeType": "uipath.agent.resource.escalation"
+                  },
+                  {
+                    "nodeType": "uipath.agent.resource.escalation.*"
+                  }
+                ],
+                "validationMessage": "Only Agent Escalation nodes can connect here",
+                "addNodePanel": {
+                  "searchScope": "deep",
+                  "searchProviders": []
+                }
+              }
+            }
+          ]
+        },
+        {
+          "position": "bottom",
+          "handles": [
+            {
+              "id": "context",
+              "type": "source",
+              "handleType": "artifact",
+              "label": "Context",
+              "showButton": true,
+              "constraints": {
+                "allowedTargets": [
+                  {
+                    "nodeType": "uipath.agent.resource.context.*"
+                  }
+                ],
+                "validationMessage": "Only Context resource nodes can connect here",
+                "addNodePanel": {
+                  "searchScope": "deep",
+                  "searchProviders": [],
+                  "refreshOnFocus": "context",
+                  "createNewActions": [
+                    {
+                      "label": "Create new Context",
+                      "icon": "plus",
+                      "description": "Opens in a new tab",
+                      "urlTemplate": "/{org}/agents_/indexes/add",
+                      "categoryId": "context-grounding-indexes"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "tool",
+              "type": "source",
+              "handleType": "artifact",
+              "label": "Tools",
+              "showButton": true,
+              "constraints": {
+                "allowedTargets": [
+                  {
+                    "nodeType": "uipath.agent.resource.tool.*"
+                  }
+                ],
+                "validationMessage": "Only Tool resource nodes can connect here",
+                "addNodePanel": {
+                  "searchScope": "deep",
+                  "searchProviders": [],
+                  "refreshOnFocus": "mcp",
+                  "createNewActions": [
+                    {
+                      "label": "Create new MCP server",
+                      "icon": "plus",
+                      "urlTemplate": "/{org}/{tenant}/orchestrator_/mcp",
+                      "categoryId": "agent.tool.mcp"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "position": "left",
+          "handles": [
+            {
+              "id": "input",
+              "type": "target",
+              "handleType": "input"
+            }
+          ]
+        },
+        {
+          "position": "right",
+          "handles": [
+            {
+              "id": "success",
+              "type": "source",
+              "handleType": "output",
+              "isDefaultForType": true
+            },
+            {
+              "id": "error",
+              "label": "Error",
+              "type": "source",
+              "handleType": "output",
+              "visible": "{inputs.errorHandlingEnabled}",
+              "constraints": {
+                "maxConnections": 1
+              }
+            }
+          ]
+        },
+        {
+          "position": "top",
+          "customPositionAndOffsets": {
+            "right": 36,
+            "width": 22
+          },
+          "handles": [
+            {
+              "id": "timeout",
+              "label": "Timeout",
+              "type": "source",
+              "handleType": "output",
+              "visible": "{inputs.timeLimitEnabled}",
+              "labelVisibility": "hover"
+            }
+          ],
+          "visible": true
+        }
+      ],
+      "form": {
+        "id": "settings-form",
+        "title": "Agent settings",
+        "metadata": {
+          "propertyPanel": {
+            "sectionTabs": {
+              "section-advanced": "advanced"
+            }
+          }
+        },
+        "mode": "onChange",
+        "reValidateMode": "onChange",
+        "sections": [
+          {
+            "id": "section-1",
+            "title": "Agent settings",
+            "collapsible": true,
+            "defaultExpanded": true,
+            "fields": [
+              {
+                "name": "inputs.mode",
+                "type": "custom",
+                "component": "agent-harness-picker",
+                "label": ""
+              },
+              {
+                "name": "inputs.model",
+                "type": "custom",
+                "component": "agent-model-picker",
+                "label": "Model",
+                "componentProps": {
+                  "placeholder": "gpt-4o-2024-11-20"
+                }
+              },
+              {
+                "name": "inputs.systemPrompt",
+                "type": "custom",
+                "component": "prompt-editor",
+                "label": "System prompt",
+                "componentProps": {
+                  "multiline": true,
+                  "minRows": 4,
+                  "maxRows": 20,
+                  "placeholder": "Enter the system prompt"
+                }
+              },
+              {
+                "name": "inputs.userPrompt",
+                "type": "custom",
+                "component": "prompt-editor",
+                "label": "User prompt",
+                "componentProps": {
+                  "multiline": true,
+                  "minRows": 3,
+                  "maxRows": 15,
+                  "placeholder": "Enter the user prompt"
+                }
+              }
+            ]
+          },
+          {
+            "id": "section-advanced",
+            "title": "Advanced settings",
+            "collapsible": true,
+            "defaultExpanded": false,
+            "fields": [
+              {
+                "name": "inputs.temperature",
+                "type": "slider",
+                "label": "Temperature",
+                "defaultValue": 0,
+                "min": 0,
+                "max": 1,
+                "step": 0.01
+              },
+              {
+                "name": "inputs.maxTokenPerResponse",
+                "type": "slider",
+                "label": "Maximum tokens per response",
+                "defaultValue": 16384,
+                "min": 0,
+                "step": 1,
+                "maxRef": {
+                  "fromField": "inputs.modelMaxTokens",
+                  "fallback": 16384
+                }
+              },
+              {
+                "name": "inputs.maxIterations",
+                "type": "slider",
+                "label": "Maximum iterations",
+                "defaultValue": 25,
+                "min": 1,
+                "max": 100,
+                "step": 1
+              }
+            ]
+          },
+          {
+            "id": "guardrails",
+            "collapsible": false,
+            "fields": [
+              {
+                "name": "inputs.guardrails",
+                "type": "custom",
+                "component": "guardrails-editor",
+                "label": "",
+                "componentProps": {
+                  "toolName": "Agent",
+                  "scope": "Agent"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "inputDefinition": {
+        "type": "object",
+        "properties": {
+          "systemPrompt": {
+            "type": "string",
+            "minLength": 1,
+            "errorMessage": {
+              "minLength": "System prompt is required"
+            }
+          },
+          "userPrompt": {
+            "type": "string",
+            "minLength": 1,
+            "errorMessage": {
+              "minLength": "User prompt is required"
+            }
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "errorMessage": {
+              "minLength": "Model is required"
+            }
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "advanced"
+            ]
+          },
+          "temperature": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "maxTokenPerResponse": {
+            "type": "number",
+            "minimum": 0
+          },
+          "modelMaxTokens": {
+            "type": "number",
+            "minimum": 0
+          },
+          "maxIterations": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "guardrails": {
+            "type": "array"
+          },
+          "agentInputVariables": {
+            "type": "array"
+          },
+          "agentOutputVariables": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "systemPrompt",
+          "userPrompt",
+          "model"
+        ]
+      },
+      "inputDefaults": {
+        "systemPrompt": "You are an agentic assistant.",
+        "userPrompt": "What is the current date?",
+        "model": "gpt-4o-2024-11-20",
+        "mode": "standard",
+        "agentInputVariables": [],
+        "agentOutputVariables": [
+          {
+            "id": "content",
+            "type": "string"
+          }
+        ]
+      },
+      "outputDefinition": {
+        "output": {
+          "type": "object",
+          "description": "Agent response",
+          "var": "output",
+          "properties": {
+            "content": {
+              "type": "string",
+              "description": "The agent response text"
+            }
+          }
+        },
+        "error": {
+          "type": "object",
+          "description": "Error information if the node fails",
+          "source": "=Error",
+          "var": "error",
+          "schema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "detail",
+              "category",
+              "status"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Error code as a string"
+              },
+              "message": {
+                "type": "string",
+                "description": "High-level error message"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Detailed error description"
+              },
+              "category": {
+                "type": "string",
+                "description": "Error category"
+              },
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "model": {
+        "source": true,
+        "type": "bpmn:ServiceTask",
+        "serviceType": "Orchestrator.StartInlineAgentJob",
+        "version": "v2",
+        "context": [
+          {
+            "name": "_label",
+            "type": "string",
+            "value": ""
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "value": ""
+          },
+          {
+            "name": "entryPoint",
+            "type": "string",
+            "value": ""
+          }
+        ]
+      },
+      "debug": {
+        "runtime": "bpmnEngine"
+      }
+    },
+    {
+      "nodeType": "core.datafabric.create",
+      "version": "1.4",
+      "category": "data",
+      "description": "Create an entity record in Data Fabric",
+      "tags": [
+        "datafabric",
+        "entity",
+        "data",
+        "create",
+        "insert",
+        "write"
+      ],
+      "sortOrder": 37,
+      "display": {
+        "label": "Create entity record",
+        "icon": "layers-arrow-up-right"
+      },
+      "handleConfiguration": [
+        {
+          "position": "left",
+          "handles": [
+            {
+              "id": "input",
+              "type": "target",
+              "handleType": "input"
+            }
+          ]
+        },
+        {
+          "position": "right",
+          "handles": [
+            {
+              "id": "output",
+              "type": "source",
+              "handleType": "output"
+            }
+          ]
+        }
+      ],
+      "model": {
+        "type": "bpmn:Task",
+        "debug": {
+          "runtime": "bpmnEngine"
+        }
+      },
+      "runtimeConstraints": {
+        "exclude": [
+          "api-function"
+        ]
+      },
+      "inputDefinition": {
+        "type": "object",
+        "properties": {
+          "entityConfig": {
+            "type": "object",
+            "properties": {
+              "entityName": {
+                "type": "string",
+                "minLength": 1,
+                "errorMessage": "An entity must be selected"
+              },
+              "fieldValues": {
+                "type": "array"
+              }
+            },
+            "required": [
+              "entityName"
+            ],
+            "errorMessage": {
+              "required": {
+                "entityName": "An entity must be selected"
+              }
+            }
+          }
+        },
+        "required": [
+          "entityConfig"
+        ]
+      },
+      "inputDefaults": {
+        "entityConfig": {}
+      },
+      "outputDefinition": {
+        "output": {
+          "type": "jsonSchema",
+          "description": "Entity record created by this node",
+          "source": "=response",
+          "var": "output"
+        }
+      },
+      "form": {
+        "id": "create-entity-properties",
+        "title": "Create entity record configuration",
+        "sections": [
+          {
+            "id": "entity-config",
+            "title": "Entity configuration",
+            "collapsible": true,
+            "defaultExpanded": true,
+            "fields": [
+              {
+                "name": "inputs.entityConfig",
+                "type": "custom",
+                "component": "create-entity-config",
+                "label": ""
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "nodeType": "core.logic.switch",
+      "version": "1.4",
+      "category": "control-flow",
+      "description": "Route to one or more branches by condition",
+      "tags": [
+        "control-flow",
+        "switch",
+        "case",
+        "when"
+      ],
+      "sortOrder": 62,
+      "display": {
+        "label": "Switch",
+        "icon": "between-horizontal-start"
+      },
+      "handleConfiguration": [
+        {
+          "position": "left",
+          "handles": [
+            {
+              "id": "input",
+              "type": "target",
+              "handleType": "input"
+            }
+          ],
+          "visible": true
+        },
+        {
+          "position": "right",
+          "handles": [
+            {
+              "id": "case-{item.id}",
+              "type": "source",
+              "handleType": "output",
+              "label": "{item.label || 'Case ' + (index + 1)}",
+              "repeat": "inputs.cases"
+            },
+            {
+              "id": "default",
+              "type": "source",
+              "handleType": "output",
+              "label": "{inputs.defaultBranch.label}",
+              "visible": "{inputs.cases.length === 0 || inputs.defaultBranch.enabled !== false}"
+            }
+          ],
+          "visible": true
+        }
+      ],
+      "debug": {
+        "runtime": "clientScript"
+      },
+      "model": {
+        "type": "bpmn:ExclusiveGateway"
+      },
+      "inputDefinition": {
+        "type": "object",
+        "properties": {
+          "cases": {
+            "type": "array",
+            "minItems": 1,
+            "errorMessage": "At least one case is required",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "errorMessage": "Add a condition"
+                }
+              },
+              "required": [
+                "expression"
+              ]
+            }
+          },
+          "defaultBranch": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "label": {
+                "type": "string"
+              }
+            }
+          },
+          "matchAllCases": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "cases"
+        ]
+      },
+      "outputDefinition": {},
+      "inputDefaults": {
+        "cases": [
+          {
+            "id": "default-1",
+            "label": "Case 1",
+            "expression": ""
+          },
+          {
+            "id": "default-2",
+            "label": "Case 2",
+            "expression": ""
+          }
+        ],
+        "defaultBranch": {
+          "enabled": true,
+          "label": "Default"
+        },
+        "matchAllCases": false
+      },
+      "form": {
+        "id": "switch-properties",
+        "title": "Switch configuration",
+        "sections": [
+          {
+            "id": "cases",
+            "title": "Cases",
+            "description": "Cases are evaluated in order.",
+            "collapsible": true,
+            "defaultExpanded": true,
+            "fields": [
+              {
+                "name": "inputs.cases",
+                "type": "custom",
+                "label": "Switch cases",
+                "component": "case-list-editor",
+                "componentProps": {
+                  "defaultBranchRow": true,
+                  "minCases": 1,
+                  "maxCases": 10,
+                  "expressionPlaceholder": "$vars.httpRequest1.output.statusCode >= 200 && $vars.httpRequest1.output.statusCode < 300",
+                  "expressionValidationFields": [
+                    {
+                      "subPath": "expression",
+                      "validationMode": "expression",
+                      "expectedType": "boolean"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "inputs.matchAllCases",
+                "type": "switch",
+                "label": "Match all cases",
+                "description": "The flow continues down every case whose condition is true, not only the first.",
+                "defaultValue": false
+              }
+            ]
+          }
+        ]
+      },
+      "runtimeConstraints": {
+        "exclude": [
+          "api-function"
+        ]
+      }
+    },
+    {
+      "nodeType": "uipath.connector.uipath-google-gmail.send-email",
+      "version": "1.0.0",
+      "category": "connector.113548",
+      "tags": [
+        "connector",
+        "activity",
+        "API.File.Upload.Optional"
+      ],
+      "sortOrder": 520,
+      "supportsErrorHandling": true,
+      "description": "Sends an email message",
+      "display": {
+        "label": "Send Email",
+        "description": "Sends an email message",
+        "icon": "https://cloud.uipath.com/4e4990a9-8afc-4682-aa12-09bf7af7639a/studio_/typecache/icons/70091673b4573a26ec5090fa697c3bf61a0bedf4c77a302986b69d53bea30191.svg",
+        "sourceDisplayName": "Gmail"
+      },
+      "handleConfiguration": [
+        {
+          "position": "left",
+          "handles": [
+            {
+              "id": "input",
+              "type": "target",
+              "handleType": "input",
+              "label": ""
+            }
+          ]
+        },
+        {
+          "position": "right",
+          "handles": [
+            {
+              "id": "output",
+              "type": "source",
+              "handleType": "output",
+              "label": ""
+            },
+            {
+              "id": "error",
+              "label": "Error",
+              "type": "source",
+              "handleType": "output",
+              "visible": "{inputs.errorHandlingEnabled}",
+              "constraints": {
+                "maxConnections": 1
+              }
+            }
+          ]
+        },
+        {
+          "position": "top",
+          "customPositionAndOffsets": {
+            "right": 36,
+            "width": 22
+          },
+          "handles": [
+            {
+              "id": "timeout",
+              "label": "Timeout",
+              "type": "source",
+              "handleType": "output",
+              "visible": "{inputs.timeLimitEnabled}",
+              "labelVisibility": "hover"
+            }
+          ],
+          "visible": true
+        }
+      ],
+      "model": {
+        "type": "bpmn:SendTask",
+        "serviceType": "Intsvc.ActivityExecution",
+        "bindings": {
+          "resource": "connection",
+          "resourceKey": "",
+          "values": [
+            {
+              "name": "uipath-google-gmail connection",
+              "propertyAttribute": "ConnectionId"
+            },
+            {
+              "name": "FolderKey",
+              "propertyAttribute": "FolderKey"
+            }
+          ]
+        },
+        "context": [
+          {
+            "name": "connectorKey",
+            "type": "string",
+            "value": "uipath-google-gmail"
+          },
+          {
+            "name": "operation",
+            "type": "string"
+          },
+          {
+            "name": "objectName",
+            "value": "SendEmail",
+            "type": "string"
+          },
+          {
+            "name": "method",
+            "type": "string",
+            "value": "POST"
+          },
+          {
+            "name": "connection",
+            "type": "string",
+            "value": "<bindings.uipath-google-gmail connection>"
+          },
+          {
+            "name": "folderKey",
+            "type": "string",
+            "value": "<bindings.FolderKey>"
+          },
+          {
+            "name": "activityConfigurationVersion",
+            "type": "string",
+            "value": "v1"
+          },
+          {
+            "name": "metadata",
+            "body": {
+              "telemetryData": {
+                "connectorKey": "uipath-google-gmail",
+                "connectorName": "Send Email"
+              },
+              "inputMetadata": {},
+              "errorState": {
+                "hasError": true
+              }
+            },
+            "type": "json"
+          }
+        ]
+      },
+      "form": {
+        "id": "connector-properties",
+        "title": "Connector configuration",
+        "sections": [
+          {
+            "id": "connector",
+            "title": "Connector",
+            "collapsible": true,
+            "defaultExpanded": true,
+            "fields": [
+              {
+                "label": "",
+                "name": "inputs.detail",
+                "type": "custom",
+                "component": "dap-config",
+                "componentProps": {
+                  "connectorDetail": {
+                    "isAppActivity": false,
+                    "packageId": "113548",
+                    "svgIconUrl": "icons/70091673b4573a26ec5090fa697c3bf61a0bedf4c77a302986b69d53bea30191.svg",
+                    "displayName": "Send Email",
+                    "assemblyQualifiedName": "UiPath.IntegrationService.Activities.Runtime.Activities.ConnectorActivity, UiPath.IntegrationService.Activities.Runtime, Version=1.36.0.0, Culture=neutral, PublicKeyToken=null",
+                    "description": "Sends an email message",
+                    "category": "",
+                    "activityColor": "#E56D5C",
+                    "configuration": "{\"connectorKey\":\"uipath-google-gmail\",\"objectName\":\"SendEmail\",\"httpMethod\":\"POST\",\"activityType\":\"Curated\",\"version\":\"1.0.0\",\"supportsStreaming\":false,\"subType\":\"standard\"}",
+                    "uiPathActivityTypeId": "f2a5320d-a0d1-3aec-af8f-5b16ad9665a0",
+                    "isExperimental": false,
+                    "helpUrlTemplate": "https://docs.uipath.com/{0}/activities/other/latest/integration-service/uipath-google-gmail-Send-Email",
+                    "isEnabled": true,
+                    "targetPlatform": "CrossPlatform",
+                    "isAdvanced": false,
+                    "isRestricted": false,
+                    "hasWpfOnlyDesigner": false,
+                    "tags": [
+                      "API.File.Upload.Optional"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "inputDefinition": {},
+      "inputDefaults": {},
+      "outputDefinition": {
+        "output": {
+          "type": "object",
+          "description": "The return value of the connector.",
+          "source": "=result.response",
+          "var": "output"
+        },
+        "error": {
+          "type": "object",
+          "description": "Error information if the node fails",
+          "source": "=Error",
+          "var": "error",
+          "schema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "detail",
+              "category",
+              "status"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Error code as a string"
+              },
+              "message": {
+                "type": "string",
+                "description": "High-level error message"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Detailed error description"
+              },
+              "category": {
+                "type": "string",
+                "description": "Error category"
+              },
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "debug": {
+        "runtime": "bpmnEngine"
+      },
+      "runtimeConstraints": {
+        "include": [
+          "maestro",
+          "api-function"
+        ]
+      }
+    },
+    {
+      "nodeType": "core.control.end",
+      "version": "1.0",
+      "category": "control-flow",
+      "description": "Mark the end of a process path",
+      "tags": [
+        "control-flow",
+        "end",
+        "finish",
+        "complete"
+      ],
+      "sortOrder": 66,
+      "display": {
+        "label": "End",
+        "icon": "circle-check",
+        "shape": "circle"
+      },
+      "handleConfiguration": [
+        {
+          "position": "left",
+          "handles": [
+            {
+              "id": "input",
+              "type": "target",
+              "handleType": "input"
+            }
+          ]
+        }
+      ],
+      "model": {
+        "type": "bpmn:EndEvent"
+      }
+    },
+    {
+      "nodeType": "uipath.human-in-the-loop",
+      "version": "1.7",
+      "category": "human-task",
+      "description": "Pause the process and wait for human task completion",
+      "tags": [
+        "human-task",
+        "hitl",
+        "human-in-the-loop",
+        "approval"
+      ],
+      "sortOrder": 50,
+      "display": {
+        "label": "Human Task — Quick Form / App",
+        "icon": "users",
+        "shape": "square"
+      },
+      "handleConfiguration": [
+        {
+          "position": "left",
+          "handles": [
+            {
+              "id": "input",
+              "type": "target",
+              "handleType": "input"
+            }
+          ],
+          "visible": true
+        },
+        {
+          "position": "right",
+          "handles": [
+            {
+              "id": "outcome-completed",
+              "label": "Completed",
+              "type": "source",
+              "handleType": "output",
+              "showButton": true,
+              "constraints": {
+                "forbiddenTargetCategories": [
+                  "trigger"
+                ]
+              }
+            }
+          ],
+          "visible": true
+        }
+      ],
+      "model": {
+        "type": "bpmn:UserTask",
+        "serviceType": "Actions.HITL"
+      },
+      "inputDefaults": {
+        "type": "quick",
+        "schema": {
+          "fields": [],
+          "outcomes": [
+            {
+              "id": "submit",
+              "name": "Submit",
+              "type": "string",
+              "isPrimary": true,
+              "action": "Continue"
+            }
+          ]
+        },
+        "recipient": {
+          "channels": [
+            "Email",
+            "ActionCenter"
+          ],
+          "connections": {},
+          "assignee": {
+            "type": "user"
+          }
+        }
+      },
+      "outputDefinition": {
+        "output": {
+          "type": "object",
+          "description": "Task result data",
+          "source": "=result",
+          "var": "output"
+        },
+        "status": {
+          "type": "string",
+          "description": "Task completion status (completed, cancelled, timeout)",
+          "source": "=result.Action",
+          "var": "status"
+        },
+        "error": {
+          "type": "object",
+          "description": "Error information if the node fails",
+          "source": "=Error",
+          "var": "error",
+          "schema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "detail",
+              "category",
+              "status"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Error code as a string"
+              },
+              "message": {
+                "type": "string",
+                "description": "High-level error message"
+              },
+              "detail": {
+                "type": "string",
+                "description": "Detailed error description"
+              },
+              "category": {
+                "type": "string",
+                "description": "Error category"
+              },
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "form": {
+        "id": "hitl-properties",
+        "title": "Human task configuration",
+        "sections": [
+          {
+            "id": "task-type",
+            "title": "Task Type",
+            "collapsible": false,
+            "defaultExpanded": true,
+            "fields": [
+              {
+                "name": "inputs.type",
+                "type": "select",
+                "label": "Type",
+                "options": [
+                  {
+                    "label": "Quick Form",
+                    "value": "quick"
+                  },
+                  {
+                    "label": "Custom App",
+                    "value": "custom"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "assignment",
+            "title": "Assignment criteria",
+            "collapsible": false,
+            "defaultExpanded": true,
+            "fields": [
+              {
+                "name": "inputs.recipient",
+                "type": "custom",
+                "component": "hitl-assignee-selector",
+                "label": "",
+                "description": ""
+              }
+            ]
+          },
+          {
+            "id": "schema",
+            "title": "Schema",
+            "collapsible": true,
+            "defaultExpanded": false,
+            "fields": [
+              {
+                "name": "inputs.schema",
+                "type": "custom",
+                "component": "hitl-schema-editor",
+                "label": "Task Schema",
+                "description": "Define the input and output parameters for this task"
+              }
+            ]
+          },
+          {
+            "id": "delivery",
+            "title": "Delivery channels",
+            "collapsible": false,
+            "defaultExpanded": true,
+            "fields": [
+              {
+                "name": "inputs.recipient",
+                "type": "custom",
+                "component": "hitl-channel-selector",
+                "label": "Delivery Channels",
+                "description": "Select where the task should be sent"
+              }
+            ]
+          },
+          {
+            "id": "additional-properties",
+            "title": "Additional properties",
+            "collapsible": true,
+            "defaultExpanded": true,
+            "fields": [
+              {
+                "name": "inputs.title",
+                "type": "text",
+                "label": "Task title"
+              },
+              {
+                "name": "inputs.priority",
+                "type": "select",
+                "label": "Priority",
+                "options": [
+                  {
+                    "label": "Low",
+                    "value": "Low"
+                  },
+                  {
+                    "label": "Medium",
+                    "value": "Medium"
+                  },
+                  {
+                    "label": "High",
+                    "value": "High"
+                  }
+                ]
+              },
+              {
+                "name": "inputs.labels",
+                "type": "text",
+                "label": "Labels",
+                "placeholder": "Comma-separated (e.g. finance,approval)"
+              },
+              {
+                "name": "inputs.memorySpace",
+                "type": "custom",
+                "component": "hitl-memory-space-picker",
+                "label": "Memory space",
+                "description": "Attach a memory space so this task's inputs and outputs are written to it"
+              }
+            ]
+          },
+          {
+            "id": "app",
+            "title": "Custom Approval App",
+            "collapsible": true,
+            "defaultExpanded": true,
+            "fields": [
+              {
+                "name": "inputs.app",
+                "type": "custom",
+                "component": "hitl-app-picker",
+                "label": "Action App",
+                "description": "Select the coded action app for this task"
+              },
+              {
+                "name": "inputs.appInputBindings",
+                "type": "custom",
+                "component": "hitl-app-inputs",
+                "label": "Inputs",
+                "description": "Map app inputs to expressions/variables"
+              }
+            ]
+          }
+        ]
+      },
+      "runtimeConstraints": {
+        "exclude": [
+          "api-function"
+        ]
+      }
+    }
+  ],
+  "variables": {
+    "globals": [
+      {
+        "id": "studentName",
+        "direction": "in",
+        "type": "string",
+        "triggerNodeId": "lostItemReportForm"
+      },
+      {
+        "id": "studentEmail",
+        "direction": "in",
+        "type": "string",
+        "triggerNodeId": "lostItemReportForm"
+      },
+      {
+        "id": "itemDescription",
+        "direction": "in",
+        "type": "string",
+        "triggerNodeId": "lostItemReportForm"
+      },
+      {
+        "id": "itemCategory",
+        "direction": "in",
+        "type": "string",
+        "triggerNodeId": "lostItemReportForm"
+      },
+      {
+        "id": "lostLocation",
+        "direction": "in",
+        "type": "string",
+        "triggerNodeId": "lostItemReportForm"
+      },
+      {
+        "id": "roomNumber",
+        "direction": "in",
+        "type": "string",
+        "triggerNodeId": "lostItemReportForm"
+      },
+      {
+        "id": "dateLost",
+        "direction": "in",
+        "type": "string",
+        "triggerNodeId": "lostItemReportForm"
+      },
+      {
+        "id": "colorBrandMarks",
+        "direction": "in",
+        "type": "string",
+        "triggerNodeId": "lostItemReportForm"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "lostItemReportForm.output",
+        "type": "object",
+        "description": "Data submitted through the trigger form.",
+        "binding": {
+          "nodeId": "lostItemReportForm",
+          "outputId": "output"
+        }
+      },
+      {
+        "id": "receiveLostItemReport.output",
+        "type": "object",
+        "description": "The return value of the script",
+        "binding": {
+          "nodeId": "receiveLostItemReport",
+          "outputId": "output"
+        }
+      },
+      {
+        "id": "receiveLostItemReport.error",
+        "type": "object",
+        "schema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "required": [
+            "code",
+            "message",
+            "detail",
+            "category",
+            "status"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "Error code as a string"
+            },
+            "message": {
+              "type": "string",
+              "description": "High-level error message"
+            },
+            "detail": {
+              "type": "string",
+              "description": "Detailed error description"
+            },
+            "category": {
+              "type": "string",
+              "description": "Error category"
+            },
+            "status": {
+              "type": "integer",
+              "description": "HTTP status code"
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Error information if the node fails",
+        "binding": {
+          "nodeId": "receiveLostItemReport",
+          "outputId": "error"
+        }
+      },
+      {
+        "id": "lostItemMatchingAgent.output",
+        "type": "object",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "matchStatus": {
+              "type": "string"
+            },
+            "matchedItemId": {
+              "type": "string"
+            },
+            "confidence": {
+              "type": "number"
+            },
+            "reasoning": {
+              "type": "string"
+            },
+            "missingDetails": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "Agent response",
+        "binding": {
+          "nodeId": "lostItemMatchingAgent",
+          "outputId": "output"
+        }
+      },
+      {
+        "id": "lostItemMatchingAgent.error",
+        "type": "object",
+        "schema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "required": [
+            "code",
+            "message",
+            "detail",
+            "category",
+            "status"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "Error code as a string"
+            },
+            "message": {
+              "type": "string",
+              "description": "High-level error message"
+            },
+            "detail": {
+              "type": "string",
+              "description": "Detailed error description"
+            },
+            "category": {
+              "type": "string",
+              "description": "Error category"
+            },
+            "status": {
+              "type": "integer",
+              "description": "HTTP status code"
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Error information if the node fails",
+        "binding": {
+          "nodeId": "lostItemMatchingAgent",
+          "outputId": "error"
+        }
+      },
+      {
+        "id": "generateLostReportId.output",
+        "type": "string",
+        "description": "The return value of the script",
+        "binding": {
+          "nodeId": "generateLostReportId",
+          "outputId": "output"
+        }
+      },
+      {
+        "id": "generateLostReportId.error",
+        "type": "object",
+        "schema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "required": [
+            "code",
+            "message",
+            "detail",
+            "category",
+            "status"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "Error code as a string"
+            },
+            "message": {
+              "type": "string",
+              "description": "High-level error message"
+            },
+            "detail": {
+              "type": "string",
+              "description": "Detailed error description"
+            },
+            "category": {
+              "type": "string",
+              "description": "Error category"
+            },
+            "status": {
+              "type": "integer",
+              "description": "HTTP status code"
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Error information if the node fails",
+        "binding": {
+          "nodeId": "generateLostReportId",
+          "outputId": "error"
+        }
+      },
+      {
+        "id": "saveLostItemReport.output",
+        "type": "jsonSchema",
+        "description": "Entity record created by this node",
+        "binding": {
+          "nodeId": "saveLostItemReport",
+          "outputId": "output"
+        }
+      },
+      {
+        "id": "determineCollectionPoint.output",
+        "type": "string",
+        "description": "The return value of the script",
+        "binding": {
+          "nodeId": "determineCollectionPoint",
+          "outputId": "output"
+        }
+      },
+      {
+        "id": "determineCollectionPoint.error",
+        "type": "object",
+        "schema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "required": [
+            "code",
+            "message",
+            "detail",
+            "category",
+            "status"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "Error code as a string"
+            },
+            "message": {
+              "type": "string",
+              "description": "High-level error message"
+            },
+            "detail": {
+              "type": "string",
+              "description": "Detailed error description"
+            },
+            "category": {
+              "type": "string",
+              "description": "Error category"
+            },
+            "status": {
+              "type": "integer",
+              "description": "HTTP status code"
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Error information if the node fails",
+        "binding": {
+          "nodeId": "determineCollectionPoint",
+          "outputId": "error"
+        }
+      },
+      {
+        "id": "composeLikelyMatchEmail.output",
+        "type": "object",
+        "description": "The return value of the script",
+        "binding": {
+          "nodeId": "composeLikelyMatchEmail",
+          "outputId": "output"
+        }
+      },
+      {
+        "id": "composeLikelyMatchEmail.error",
+        "type": "object",
+        "schema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "required": [
+            "code",
+            "message",
+            "detail",
+            "category",
+            "status"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "Error code as a string"
+            },
+            "message": {
+              "type": "string",
+              "description": "High-level error message"
+            },
+            "detail": {
+              "type": "string",
+              "description": "Detailed error description"
+            },
+            "category": {
+              "type": "string",
+              "description": "Error category"
+            },
+            "status": {
+              "type": "integer",
+              "description": "HTTP status code"
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Error information if the node fails",
+        "binding": {
+          "nodeId": "composeLikelyMatchEmail",
+          "outputId": "error"
+        }
+      },
+      {
+        "id": "sendLikelyMatchEmail.output",
+        "type": "object",
+        "description": "The return value of the connector.",
+        "binding": {
+          "nodeId": "sendLikelyMatchEmail",
+          "outputId": "output"
+        }
+      },
+      {
+        "id": "sendLikelyMatchEmail.error",
+        "type": "object",
+        "schema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "required": [
+            "code",
+            "message",
+            "detail",
+            "category",
+            "status"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "Error code as a string"
+            },
+            "message": {
+              "type": "string",
+              "description": "High-level error message"
+            },
+            "detail": {
+              "type": "string",
+              "description": "Detailed error description"
+            },
+            "category": {
+              "type": "string",
+              "description": "Error category"
+            },
+            "status": {
+              "type": "integer",
+              "description": "HTTP status code"
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Error information if the node fails",
+        "binding": {
+          "nodeId": "sendLikelyMatchEmail",
+          "outputId": "error"
+        }
+      },
+      {
+        "id": "uncertainMatchStaffReview.output",
+        "type": "object",
+        "description": "Task result data",
+        "binding": {
+          "nodeId": "uncertainMatchStaffReview",
+          "outputId": "output"
+        }
+      },
+      {
+        "id": "uncertainMatchStaffReview.status",
+        "type": "string",
+        "description": "Task completion status",
+        "binding": {
+          "nodeId": "uncertainMatchStaffReview",
+          "outputId": "status"
+        }
+      },
+      {
+        "id": "composeApprovedMatchEmail.output",
+        "type": "object",
+        "description": "The return value of the script",
+        "binding": {
+          "nodeId": "composeApprovedMatchEmail",
+          "outputId": "output"
+        }
+      },
+      {
+        "id": "composeApprovedMatchEmail.error",
+        "type": "object",
+        "schema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "required": [
+            "code",
+            "message",
+            "detail",
+            "category",
+            "status"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "Error code as a string"
+            },
+            "message": {
+              "type": "string",
+              "description": "High-level error message"
+            },
+            "detail": {
+              "type": "string",
+              "description": "Detailed error description"
+            },
+            "category": {
+              "type": "string",
+              "description": "Error category"
+            },
+            "status": {
+              "type": "integer",
+              "description": "HTTP status code"
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Error information if the node fails",
+        "binding": {
+          "nodeId": "composeApprovedMatchEmail",
+          "outputId": "error"
+        }
+      },
+      {
+        "id": "sendApprovedMatchEmail.output",
+        "type": "object",
+        "description": "The return value of the connector.",
+        "binding": {
+          "nodeId": "sendApprovedMatchEmail",
+          "outputId": "output"
+        }
+      },
+      {
+        "id": "sendApprovedMatchEmail.error",
+        "type": "object",
+        "schema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "required": [
+            "code",
+            "message",
+            "detail",
+            "category",
+            "status"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "Error code as a string"
+            },
+            "message": {
+              "type": "string",
+              "description": "High-level error message"
+            },
+            "detail": {
+              "type": "string",
+              "description": "Detailed error description"
+            },
+            "category": {
+              "type": "string",
+              "description": "Error category"
+            },
+            "status": {
+              "type": "integer",
+              "description": "HTTP status code"
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Error information if the node fails",
+        "binding": {
+          "nodeId": "sendApprovedMatchEmail",
+          "outputId": "error"
+        }
+      },
+      {
+        "id": "composeRejectedMatchEmail.output",
+        "type": "object",
+        "description": "The return value of the script",
+        "binding": {
+          "nodeId": "composeRejectedMatchEmail",
+          "outputId": "output"
+        }
+      },
+      {
+        "id": "composeRejectedMatchEmail.error",
+        "type": "object",
+        "schema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "required": [
+            "code",
+            "message",
+            "detail",
+            "category",
+            "status"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "Error code as a string"
+            },
+            "message": {
+              "type": "string",
+              "description": "High-level error message"
+            },
+            "detail": {
+              "type": "string",
+              "description": "Detailed error description"
+            },
+            "category": {
+              "type": "string",
+              "description": "Error category"
+            },
+            "status": {
+              "type": "integer",
+              "description": "HTTP status code"
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Error information if the node fails",
+        "binding": {
+          "nodeId": "composeRejectedMatchEmail",
+          "outputId": "error"
+        }
+      },
+      {
+        "id": "sendRejectedMatchEmail.output",
+        "type": "object",
+        "description": "The return value of the connector.",
+        "binding": {
+          "nodeId": "sendRejectedMatchEmail",
+          "outputId": "output"
+        }
+      },
+      {
+        "id": "sendRejectedMatchEmail.error",
+        "type": "object",
+        "schema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "required": [
+            "code",
+            "message",
+            "detail",
+            "category",
+            "status"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "Error code as a string"
+            },
+            "message": {
+              "type": "string",
+              "description": "High-level error message"
+            },
+            "detail": {
+              "type": "string",
+              "description": "Detailed error description"
+            },
+            "category": {
+              "type": "string",
+              "description": "Error category"
+            },
+            "status": {
+              "type": "integer",
+              "description": "HTTP status code"
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Error information if the node fails",
+        "binding": {
+          "nodeId": "sendRejectedMatchEmail",
+          "outputId": "error"
+        }
+      },
+      {
+        "id": "composeNoMatchEmail.output",
+        "type": "object",
+        "description": "The return value of the script",
+        "binding": {
+          "nodeId": "composeNoMatchEmail",
+          "outputId": "output"
+        }
+      },
+      {
+        "id": "composeNoMatchEmail.error",
+        "type": "object",
+        "schema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "required": [
+            "code",
+            "message",
+            "detail",
+            "category",
+            "status"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "Error code as a string"
+            },
+            "message": {
+              "type": "string",
+              "description": "High-level error message"
+            },
+            "detail": {
+              "type": "string",
+              "description": "Detailed error description"
+            },
+            "category": {
+              "type": "string",
+              "description": "Error category"
+            },
+            "status": {
+              "type": "integer",
+              "description": "HTTP status code"
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Error information if the node fails",
+        "binding": {
+          "nodeId": "composeNoMatchEmail",
+          "outputId": "error"
+        }
+      },
+      {
+        "id": "sendNoMatchEmail.output",
+        "type": "object",
+        "description": "The return value of the connector.",
+        "binding": {
+          "nodeId": "sendNoMatchEmail",
+          "outputId": "output"
+        }
+      },
+      {
+        "id": "sendNoMatchEmail.error",
+        "type": "object",
+        "schema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "required": [
+            "code",
+            "message",
+            "detail",
+            "category",
+            "status"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "Error code as a string"
+            },
+            "message": {
+              "type": "string",
+              "description": "High-level error message"
+            },
+            "detail": {
+              "type": "string",
+              "description": "Detailed error description"
+            },
+            "category": {
+              "type": "string",
+              "description": "Error category"
+            },
+            "status": {
+              "type": "integer",
+              "description": "HTTP status code"
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Error information if the node fails",
+        "binding": {
+          "nodeId": "sendNoMatchEmail",
+          "outputId": "error"
+        }
+      },
+      {
+        "id": "composeMoreDetailsEmail.output",
+        "type": "object",
+        "description": "The return value of the script",
+        "binding": {
+          "nodeId": "composeMoreDetailsEmail",
+          "outputId": "output"
+        }
+      },
+      {
+        "id": "composeMoreDetailsEmail.error",
+        "type": "object",
+        "schema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "required": [
+            "code",
+            "message",
+            "detail",
+            "category",
+            "status"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "Error code as a string"
+            },
+            "message": {
+              "type": "string",
+              "description": "High-level error message"
+            },
+            "detail": {
+              "type": "string",
+              "description": "Detailed error description"
+            },
+            "category": {
+              "type": "string",
+              "description": "Error category"
+            },
+            "status": {
+              "type": "integer",
+              "description": "HTTP status code"
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Error information if the node fails",
+        "binding": {
+          "nodeId": "composeMoreDetailsEmail",
+          "outputId": "error"
+        }
+      },
+      {
+        "id": "sendMoreDetailsEmail.output",
+        "type": "object",
+        "description": "The return value of the connector.",
+        "binding": {
+          "nodeId": "sendMoreDetailsEmail",
+          "outputId": "output"
+        }
+      },
+      {
+        "id": "sendMoreDetailsEmail.error",
+        "type": "object",
+        "schema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "required": [
+            "code",
+            "message",
+            "detail",
+            "category",
+            "status"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "Error code as a string"
+            },
+            "message": {
+              "type": "string",
+              "description": "High-level error message"
+            },
+            "detail": {
+              "type": "string",
+              "description": "Detailed error description"
+            },
+            "category": {
+              "type": "string",
+              "description": "Error category"
+            },
+            "status": {
+              "type": "integer",
+              "description": "HTTP status code"
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Error information if the node fails",
+        "binding": {
+          "nodeId": "sendMoreDetailsEmail",
+          "outputId": "error"
+        }
+      },
+      {
+        "id": "uncertainMatchStaffReview.error",
+        "type": "object",
+        "schema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "required": [
+            "code",
+            "message",
+            "detail",
+            "category",
+            "status"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "Error code as a string"
+            },
+            "message": {
+              "type": "string",
+              "description": "High-level error message"
+            },
+            "detail": {
+              "type": "string",
+              "description": "Detailed error description"
+            },
+            "category": {
+              "type": "string",
+              "description": "Error category"
+            },
+            "status": {
+              "type": "integer",
+              "description": "HTTP status code"
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Error information if the node fails",
+        "binding": {
+          "nodeId": "uncertainMatchStaffReview",
+          "outputId": "error"
+        }
+      }
+    ]
+  },
+  "bindings": [
+    {
+      "id": "bUipathgooglegmailConnection",
+      "name": "uipath-google-gmail connection",
+      "type": "string",
+      "resource": "connection",
+      "resourceKey": "f67e5167-53a3-4079-90f7-7f02e5fd9b55",
+      "default": "f67e5167-53a3-4079-90f7-7f02e5fd9b55",
+      "propertyAttribute": "ConnectionId"
+    },
+    {
+      "id": "bUipathgooglegmailFolderKey",
+      "name": "FolderKey",
+      "type": "string",
+      "resource": "connection",
+      "resourceKey": "f67e5167-53a3-4079-90f7-7f02e5fd9b55",
+      "default": "9ce62764-2547-4c02-9c57-d3ad94d1dc44",
+      "propertyAttribute": "FolderKey"
+    }
+  ],
+  "layout": {
+    "nodes": {
+      "lostItemReportForm": {
+        "position": {
+          "x": 256,
+          "y": 144
+        },
+        "size": {
+          "width": 96,
+          "height": 96
+        },
+        "collapsed": false,
+        "placeholder": {
+          "x": 256,
+          "y": 144
+        }
+      },
+      "receiveLostItemReport": {
+        "position": {
+          "x": 448,
+          "y": 144
+        },
+        "size": {
+          "width": 96,
+          "height": 96
+        },
+        "collapsed": false,
+        "placeholder": {
+          "x": 448,
+          "y": 144
+        }
+      },
+      "lostItemMatchingAgent": {
+        "position": {
+          "x": 640,
+          "y": 128
+        },
+        "size": {
+          "width": 288,
+          "height": 96
+        },
+        "collapsed": false,
+        "placeholder": {
+          "x": 640,
+          "y": 128
+        }
+      },
+      "generateLostReportId": {
+        "position": {
+          "x": 1024,
+          "y": 112
+        },
+        "size": {
+          "width": 96,
+          "height": 96
+        },
+        "collapsed": false,
+        "placeholder": {
+          "x": 1024,
+          "y": 112
+        }
+      },
+      "saveLostItemReport": {
+        "position": {
+          "x": 1216,
+          "y": 96
+        },
+        "size": {
+          "width": 96,
+          "height": 96
+        },
+        "collapsed": false,
+        "placeholder": {
+          "x": 1216,
+          "y": 96
+        }
+      },
+      "determineCollectionPoint": {
+        "position": {
+          "x": 1408,
+          "y": 96
+        },
+        "size": {
+          "width": 96,
+          "height": 96
+        },
+        "collapsed": false,
+        "placeholder": {
+          "x": 1408,
+          "y": 96
+        }
+      },
+      "matchStatusGateway": {
+        "position": {
+          "x": 1600,
+          "y": 80
+        },
+        "size": {
+          "width": 96,
+          "height": 192
+        },
+        "collapsed": false,
+        "placeholder": {
+          "x": 1600,
+          "y": 80
+        }
+      },
+      "composeLikelyMatchEmail": {
+        "position": {
+          "x": 1808,
+          "y": -496
+        },
+        "size": {
+          "width": 96,
+          "height": 96
+        },
+        "collapsed": false,
+        "placeholder": {
+          "x": 1808,
+          "y": -496
+        }
+      },
+      "sendLikelyMatchEmail": {
+        "position": {
+          "x": 2000,
+          "y": -512
+        },
+        "size": {
+          "width": 96,
+          "height": 96
+        },
+        "collapsed": false,
+        "placeholder": {
+          "x": 2000,
+          "y": -512
+        }
+      },
+      "end": {
+        "position": {
+          "x": 2192,
+          "y": -528
+        },
+        "size": {
+          "width": 96,
+          "height": 96
+        },
+        "collapsed": false,
+        "placeholder": {
+          "x": 2192,
+          "y": -528
+        }
+      },
+      "uncertainMatchStaffReview": {
+        "position": {
+          "x": 1808,
+          "y": -144
+        },
+        "size": {
+          "width": 96,
+          "height": 96
+        },
+        "collapsed": false,
+        "placeholder": {
+          "x": 1808,
+          "y": -144
+        }
+      },
+      "composeApprovedMatchEmail": {
+        "position": {
+          "x": 2000,
+          "y": -320
+        },
+        "size": {
+          "width": 96,
+          "height": 96
+        },
+        "collapsed": false,
+        "placeholder": {
+          "x": 2000,
+          "y": -320
+        }
+      },
+      "sendApprovedMatchEmail": {
+        "position": {
+          "x": 2192,
+          "y": -336
+        },
+        "size": {
+          "width": 96,
+          "height": 96
+        },
+        "collapsed": false,
+        "placeholder": {
+          "x": 2192,
+          "y": -336
+        }
+      },
+      "end2": {
+        "position": {
+          "x": 2384,
+          "y": -352
+        },
+        "size": {
+          "width": 96,
+          "height": 96
+        },
+        "collapsed": false,
+        "placeholder": {
+          "x": 2384,
+          "y": -352
+        }
+      },
+      "composeRejectedMatchEmail": {
+        "position": {
+          "x": 2000,
+          "y": -128
+        },
+        "size": {
+          "width": 96,
+          "height": 96
+        },
+        "collapsed": false,
+        "placeholder": {
+          "x": 2000,
+          "y": -128
+        }
+      },
+      "sendRejectedMatchEmail": {
+        "position": {
+          "x": 2192,
+          "y": -144
+        },
+        "size": {
+          "width": 96,
+          "height": 96
+        },
+        "collapsed": false,
+        "placeholder": {
+          "x": 2192,
+          "y": -144
+        }
+      },
+      "end3": {
+        "position": {
+          "x": 2384,
+          "y": -160
+        },
+        "size": {
+          "width": 96,
+          "height": 96
+        },
+        "collapsed": false,
+        "placeholder": {
+          "x": 2384,
+          "y": -160
+        }
+      },
+      "composeNoMatchEmail": {
+        "position": {
+          "x": 1808,
+          "y": 80
+        },
+        "size": {
+          "width": 96,
+          "height": 96
+        },
+        "collapsed": false,
+        "placeholder": {
+          "x": 1808,
+          "y": 80
+        }
+      },
+      "sendNoMatchEmail": {
+        "position": {
+          "x": 2000,
+          "y": 64
+        },
+        "size": {
+          "width": 96,
+          "height": 96
+        },
+        "collapsed": false,
+        "placeholder": {
+          "x": 2000,
+          "y": 64
+        }
+      },
+      "end4": {
+        "position": {
+          "x": 2192,
+          "y": 48
+        },
+        "size": {
+          "width": 96,
+          "height": 96
+        },
+        "collapsed": false,
+        "placeholder": {
+          "x": 2192,
+          "y": 48
+        }
+      },
+      "composeMoreDetailsEmail": {
+        "position": {
+          "x": 1808,
+          "y": 272
+        },
+        "size": {
+          "width": 96,
+          "height": 96
+        },
+        "collapsed": false,
+        "placeholder": {
+          "x": 1808,
+          "y": 272
+        }
+      },
+      "sendMoreDetailsEmail": {
+        "position": {
+          "x": 2000,
+          "y": 256
+        },
+        "size": {
+          "width": 96,
+          "height": 96
+        },
+        "collapsed": false,
+        "placeholder": {
+          "x": 2000,
+          "y": 256
+        }
+      },
+      "end5": {
+        "position": {
+          "x": 2192,
+          "y": 240
+        },
+        "size": {
+          "width": 96,
+          "height": 96
+        },
+        "collapsed": false,
+        "placeholder": {
+          "x": 2192,
+          "y": 240
+        }
+      }
+    }
+  },
+  "subflows": {}
+}

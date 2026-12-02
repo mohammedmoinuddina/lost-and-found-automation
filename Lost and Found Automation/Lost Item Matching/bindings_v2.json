@@ -1,0 +1,24 @@
+{
+  "version": "2.0",
+  "resources": [
+    {
+      "resource": "connection",
+      "key": "f67e5167-53a3-4079-90f7-7f02e5fd9b55",
+      "id": "connectionf67e5167-53a3-4079-90f7-7f02e5fd9b55",
+      "value": {
+        "ConnectionId": {
+          "defaultValue": "f67e5167-53a3-4079-90f7-7f02e5fd9b55",
+          "isExpression": false,
+          "displayName": "uipath-google-gmail connection"
+        }
+      },
+      "metadata": {
+        "ActivityName": "sendLikelyMatchEmail",
+        "BindingsVersion": "2.2",
+        "DisplayLabel": "uipath-google-gmail connection",
+        "UseConnectionService": "true",
+        "Connector": "uipath-google-gmail"
+      }
+    }
+  ]
+}

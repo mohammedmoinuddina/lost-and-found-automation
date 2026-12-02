@@ -1,0 +1,85 @@
+{
+  "$schema": "https://cloud.uipath.com/draft/2024-12/entry-point",
+  "$id": "entry-points.json",
+  "entryPoints": [
+    {
+      "filePath": "content/lost_item_matching.bpmn#lostItemReportForm",
+      "uniqueId": "0b8b7424-0102-4000-8000-0a893b740102",
+      "type": "flow",
+      "input": {
+        "type": "object",
+        "properties": {
+          "studentName": {
+            "type": "string",
+            "title": "studentName"
+          },
+          "studentEmail": {
+            "type": "string",
+            "title": "studentEmail"
+          },
+          "itemDescription": {
+            "type": "string",
+            "title": "itemDescription"
+          },
+          "itemCategory": {
+            "type": "string",
+            "title": "itemCategory"
+          },
+          "lostLocation": {
+            "type": "string",
+            "title": "lostLocation"
+          },
+          "roomNumber": {
+            "type": "string",
+            "title": "roomNumber"
+          },
+          "dateLost": {
+            "type": "string",
+            "title": "dateLost"
+          },
+          "colorBrandMarks": {
+            "type": "string",
+            "title": "colorBrandMarks"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "properties": {}
+      },
+      "displayName": "Form trigger"
+    },
+    {
+      "filePath": "content/bac4d800-0937-407a-9426-4b9cda69f95a/agent.json",
+      "uniqueId": "bac4d800-0937-407a-9426-4b9cda69f95a",
+      "type": "agent",
+      "targetRuntime": "pythonAgent",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "matchStatus": {
+            "type": "string"
+          },
+          "matchedItemId": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "number"
+          },
+          "reasoning": {
+            "type": "string"
+          },
+          "missingDetails": {
+            "type": "string"
+          }
+        }
+      },
+      "displayName": "lostItemMatchingAgent",
+      "hiddenAtDesignTime": true
+    }
+  ]
+}

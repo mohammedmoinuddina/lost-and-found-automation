@@ -1,0 +1,18 @@
+{
+  "DocVersion": "1.0.0",
+  "StudioMinVersion": "2025.04.0",
+  "SolutionId": "abfe227c-c91c-44fb-9944-449cad182d59",
+  "Projects": [
+    {
+      "Type": "Flow",
+      "ProjectRelativePath": "Lost Item Matching/project.uiproj",
+      "Id": "ed287ce9-5854-47bc-9651-c7f51a943ed0"
+    },
+    {
+      "Type": "Flow",
+      "ProjectRelativePath": "Flow/project.uiproj",
+      "Id": "1e0e4d10-0352-41cf-95f2-c2d69079ea3e"
+    }
+  ],
+  "AutomationHubIdeaUrl": null
+}

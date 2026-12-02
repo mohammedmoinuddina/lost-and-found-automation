@@ -1,0 +1,41 @@
+{
+  "version": "1.0",
+  "schemaVersion": 4,
+  "id": "eval-set-001",
+  "name": "Dataset",
+  "evaluatorRefs": [
+    "llm-judge-trajectory-evaluator"
+  ],
+  "evaluations": [
+    {
+      "id": "6b317b9d-67ca-40a8-8a03-fca8cdb2a842",
+      "name": "Trace Run 1",
+      "inputs": {
+        "itemId": "F003",
+        "studentName": "Mohammed Moinuddin",
+        "studentEmail": "mhdmoinofficial@gmail.com",
+        "returnDate": "2026-12-29",
+        "staffName": "XYZ"
+      },
+      "expectedOutput": {},
+      "evaluationCriterias": {
+        "llm-judge-trajectory-eval-001": {
+          "expectedAgentBehavior": "The flow should follow the captured successful path and complete with the expected result."
+        }
+      },
+      "createdAt": "2026-12-01T02:31:01.756Z",
+      "updatedAt": "2026-12-01T02:31:01.756Z"
+    }
+  ],
+  "fileName": "evaluation-set.json",
+  "createdAt": "2026-12-01T02:19:54.244Z",
+  "updatedAt": "2026-12-01T02:33:02.302Z",
+  "target": {
+    "kind": "flow",
+    "entrypoint": "start"
+  },
+  "nodeEval": false,
+  "selectedEntrypoint": "start",
+  "batchSize": 10,
+  "timeoutMinutes": 20
+}

@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:uipath="http://uipath.org/schema/bpmn" exporter="UiPath Flow (https://uipath.com)" exporterVersion="development">
+  <bpmn:process id="Process_1" name="Flow Process">
+    <bpmn:extensionElements>
+      <uipath:variables version="v1">
+        <uipath:input id="itemId" name="itemId" type="string" elementId="start" />
+        <uipath:input id="studentName" name="studentName" type="string" elementId="start" />
+        <uipath:input id="studentEmail" name="studentEmail" type="string" elementId="start" />
+        <uipath:input id="returnDate" name="returnDate" type="string" elementId="start" />
+        <uipath:input id="staffName" name="staffName" type="string" elementId="start" />
+        <uipath:inputOutput id="start.output.itemId" name="itemId" type="string" elementId="start" />
+        <uipath:inputOutput id="start.output.studentName" name="studentName" type="string" elementId="start" />
+        <uipath:inputOutput id="start.output.studentEmail" name="studentEmail" type="string" elementId="start" />
+        <uipath:inputOutput id="start.output.returnDate" name="returnDate" type="string" elementId="start" />
+        <uipath:inputOutput id="start.output.staffName" name="staffName" type="string" elementId="start" />
+        <uipath:inputOutput id="findFoundItemRecord.output" name="output" type="jsonSchema" elementId="findFoundItemRecord" />
+        <uipath:inputOutput id="markFoundItemReturned.output" name="output" type="jsonSchema" elementId="markFoundItemReturned" />
+        <uipath:inputOutput id="findRelatedLostReport.output" name="output" type="jsonSchema" elementId="findRelatedLostReport" />
+        <uipath:inputOutput id="selectRelatedLostReport.output" name="output" type="object" elementId="selectRelatedLostReport" />
+        <uipath:inputOutput id="selectRelatedLostReport.error" name="error" type="object" elementId="selectRelatedLostReport" />
+        <uipath:inputOutput id="closeRelatedLostItemReport.output" name="output" type="jsonSchema" elementId="closeRelatedLostItemReport" />
+        <uipath:inputOutput id="composeReturnConfirmation.output" name="output" type="object" elementId="composeReturnConfirmation" />
+        <uipath:inputOutput id="composeReturnConfirmation.error" name="error" type="object" elementId="composeReturnConfirmation" />
+        <uipath:inputOutput id="sendReturnConfirmationEmail.error" name="error" type="object" elementId="sendReturnConfirmationEmail" />
+        <uipath:inputOutput id="sendReturnConfirmationEmail.output" name="output" type="jsonSchema" elementId="sendReturnConfirmationEmail" />
+      </uipath:variables>
+      <uipath:bindings version="v1">
+        <uipath:binding id="bUipathgooglegmailConnection" name="uipath-google-gmail connection" type="string" default="f67e5167-53a3-4079-90f7-7f02e5fd9b55" resource="connection" resourceKey="f67e5167-53a3-4079-90f7-7f02e5fd9b55" propertyAttribute="ConnectionId" />
+        <uipath:binding id="bUipathgooglegmailFolderKey" name="FolderKey" type="string" default="9ce62764-2547-4c02-9c57-d3ad94d1dc44" resource="connection" resourceKey="f67e5167-53a3-4079-90f7-7f02e5fd9b55" propertyAttribute="folderKey" />
+      </uipath:bindings>
+      <uipath:maestroEngineVersion version="v2" />
+      <uipath:flow version="v1"><![CDATA[{"id":"item-returned","version":"1.9","name":"Item Returned","runtime":"maestro","nodes":[{"id":"start","type":"core.trigger.form","typeVersion":"1.0","display":{"label":"Form trigger","icon":"clipboardList"},"inputs":{"entryPointId":"4322baf2-0101-4004-8000-4223b29d0101","schema":{"fields":[{"id":"itemId","label":"Item id","type":"string","direction":"output","required":true},{"id":"studentName","label":"Student name","type":"string","direction":"output","required":true},{"id":"studentEmail","label":"Student email","type":"string","direction":"output","required":true},{"id":"returnDate","label":"Return date","type":"string","direction":"output","required":true},{"id":"staffName","label":"Staff name","type":"string","direction":"output","required":true}],"outcomes":[]}},"outputs":{"output":{"type":"object","description":"Data submitted through the trigger form.","source":"null","var":"output"}},"uniqueId":"dce3581d-b35b-4af7-ab97-e1edc7dd9f84"},{"id":"findFoundItemRecord","type":"core.datafabric.read","typeVersion":"1.4","display":{"label":"findFoundItemRecord","icon":"layers-arrow-up-right"},"inputs":{"entityConfig":{"entityName":"FoundItems","resultMode":"single","_filters":[{"field":"ItemId","operator":"=","value":"=js:$vars.start.output.itemId"}]}},"outputs":{"output":{"type":"jsonSchema","description":"Entity record queried by this node, or the matching records under \"results\"","source":"=response","var":"output"}},"uniqueId":"c80311ad-8a63-4ce1-927a-b1d6f8f2c198"},{"id":"markFoundItemReturned","type":"core.datafabric.update","typeVersion":"1.3","display":{"label":"markFoundItemReturned","icon":"layers-arrow-up-right"},"inputs":{"entityConfig":{"entityName":"FoundItems","recordSource":"fromRead","readEntityNodeId":"findFoundItemRecord","fieldUpdates":[{"field":"Status","value":"Returned"},{"field":"ReturnDate","value":"=js:$vars.start.output.returnDate"},{"field":"ReturnedStudentName","value":"=js:$vars.start.output.studentName"}]}},"outputs":{"output":{"type":"jsonSchema","description":"Entity record after the update","source":"=response","var":"output"}},"uniqueId":"b7cc7512-fa71-4808-a8a3-997d7cfc3105"},{"id":"findRelatedLostReport","type":"core.datafabric.read","typeVersion":"1.4","display":{"label":"findRelatedLostReport","icon":"layers-arrow-up-right"},"inputs":{"entityConfig":{"entityName":"LostItemReports","resultMode":"multiple","_filters":[{"field":"MatchedItemId","operator":"=","value":"=js:$vars.start.output.itemId"},{"field":"ReportStatus","operator":"=","value":"Open"}]}},"outputs":{"output":{"type":"jsonSchema","description":"Entity record queried by this node, or the matching records under \"results\"","source":"=response","var":"output"}},"uniqueId":"79c7ffe2-a03f-4456-a7c8-eb2e40e94331"},{"id":"selectRelatedLostReport","type":"core.action.script","typeVersion":"1.1","display":{"label":"selectRelatedLostReport","icon":"code"},"inputs":{"script":"return { recordId: $vars.findRelatedLostReport.output.results?.[0]?.Id ?? \"\" };"},"outputs":{"output":{"type":"object","description":"The return value of the script","source":"=result.response","var":"output","properties":{"recordId":{"type":"string"}}},"error":{"type":"object","description":"Error information if the node fails","source":"=Error","var":"error","schema":{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["code","message","detail","category","status"],"properties":{"code":{"type":"string","description":"Error code as a string"},"message":{"type":"string","description":"High-level error message"},"detail":{"type":"string","description":"Detailed error description"},"category":{"type":"string","description":"Error category"},"status":{"type":"integer","description":"HTTP status code"}},"additionalProperties":false}}},"uniqueId":"31433ea2-872e-4910-95a3-bed48325a951"},{"id":"closeRelatedLostItemReport","type":"core.datafabric.update","typeVersion":"1.3","display":{"label":"closeRelatedLostItemReport","subLabel":"","icon":"layers-arrow-up-right"},"inputs":{"entityConfig":{"entityName":"LostItemReports","recordSource":"byId","fieldUpdates":[{"field":"ReportStatus","value":"Closed"},{"field":"ClosedDate","value":"=js:$vars.start.output.returnDate"}],"_entityDisplayName":"LostItemReports","recordId":"=js:$vars.selectRelatedLostReport.output.recordId"}},"outputs":{"output":{"type":"jsonSchema","description":"Entity record after the update","source":"=response","var":"output"}},"uniqueId":"d8e83846-a89e-49b1-b2b7-e2f12eaae41e"},{"id":"composeReturnConfirmation","type":"core.action.script","typeVersion":"1.1","display":{"label":"composeReturnConfirmation","icon":"code"},"inputs":{"script":"return {\n  subject: \"Lost item returned successfully\",\n  body: \"Hello \" + $vars.start.output.studentName + \",\\n\\nYour lost item \" + $vars.start.output.itemId + \" was returned on \" + $vars.start.output.returnDate + \". The return was recorded by \" + $vars.start.output.staffName + \".\"\n};"},"outputs":{"output":{"type":"object","description":"The return value of the script","source":"=result.response","var":"output","properties":{"subject":{"type":"string"},"body":{"type":"string"}}},"error":{"type":"object","description":"Error information if the node fails","source":"=Error","var":"error","schema":{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["code","message","detail","category","status"],"properties":{"code":{"type":"string","description":"Error code as a string"},"message":{"type":"string","description":"High-level error message"},"detail":{"type":"string","description":"Detailed error description"},"category":{"type":"string","description":"Error category"},"status":{"type":"integer","description":"HTTP status code"}},"additionalProperties":false}}},"uniqueId":"99e4ac73-a275-4c14-90f3-bb30ebb19e89"},{"id":"sendReturnConfirmationEmail","type":"uipath.connector.uipath-google-gmail.send-email","typeVersion":"1.0.0","display":{"label":"sendReturnConfirmationEmail","icon":"https://cloud.uipath.com/4e4990a9-8afc-4682-aa12-09bf7af7639a/studio_/typecache/icons/70091673b4573a26ec5090fa697c3bf61a0bedf4c77a302986b69d53bea30191.svg"},"inputs":{"detail":{"connector":"uipath-google-gmail","method":"POST","endpoint":"/SendEmail","objectName":"SendEmail","inputMetadata":{"type":"multipart","multipart":{"bodyFieldName":"body"}},"errorState":{"hasError":false},"telemetryData":{"connectorKey":"uipath-google-gmail","connectorName":"Gmail"},"configuration":"=jsonString:{\"essentialConfiguration\":{\"customFieldsRequestDetails\":null,\"executionType\":null,\"operation\":\"create\",\"packageVersion\":\"1.0.0\",\"connectorVersion\":null,\"unifiedTypesCompatible\":true,\"savedFilterTrees\":null,\"objectName\":\"SendEmail\",\"httpMethod\":\"POST\",\"instanceParameters\":{\"connectorKey\":\"uipath-google-gmail\",\"objectName\":\"SendEmail\",\"httpMethod\":\"POST\",\"activityType\":\"Curated\",\"version\":\"1.0.0\",\"supportsStreaming\":false,\"subType\":\"standard\"},\"path\":\"/SendEmail\"}}","uiPathActivityTypeId":"f2a5320d-a0d1-3aec-af8f-5b16ad9665a0","connectionId":"f67e5167-53a3-4079-90f7-7f02e5fd9b55","connectionResourceId":"f67e5167-53a3-4079-90f7-7f02e5fd9b55","connectionFolderKey":"9ce62764-2547-4c02-9c57-d3ad94d1dc44","bodyParameters":{"Body":"=js:$vars.composeReturnConfirmation.output.body","Subject":"=js:$vars.composeReturnConfirmation.output.subject","To":"=js:$vars.start.output.studentEmail"},"queryParameters":{"SaveAsDraft":false},"multipartParameters":[{"name":"file","dataType":"file"},{"name":"body","dataType":"string"}]}},"outputs":{"output":{"type":"object","description":"The return value of the connector.","source":"=result.response","var":"output"},"error":{"type":"object","description":"Error information if the node fails","source":"=Error","var":"error","schema":{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["code","message","detail","category","status"],"properties":{"code":{"type":"string","description":"Error code as a string"},"message":{"type":"string","description":"High-level error message"},"detail":{"type":"string","description":"Detailed error description"},"category":{"type":"string","description":"Error category"},"status":{"type":"integer","description":"HTTP status code"}},"additionalProperties":false}}},"uniqueId":"5ce99a9e-38c6-49f6-8d21-32e199cf254a"},{"id":"end","type":"core.control.end","typeVersion":"1.0","display":{"label":"End","icon":"circle-check"},"inputs":{},"uniqueId":"1e1c1436-fb37-4a42-89a0-3f83f9326350"}],"edges":[{"id":"edge_0","sourceNodeId":"start","sourcePort":"output","targetNodeId":"findFoundItemRecord","targetPort":"input"},{"id":"edge_1","sourceNodeId":"findFoundItemRecord","sourcePort":"output","targetNodeId":"markFoundItemReturned","targetPort":"input"},{"id":"edge_2","sourceNodeId":"markFoundItemReturned","sourcePort":"output","targetNodeId":"findRelatedLostReport","targetPort":"input"},{"id":"edge_3","sourceNodeId":"findRelatedLostReport","sourcePort":"output","targetNodeId":"selectRelatedLostReport","targetPort":"input"},{"id":"edge_4","sourceNodeId":"selectRelatedLostReport","sourcePort":"success","targetNodeId":"closeRelatedLostItemReport","targetPort":"input"},{"id":"edge_5","sourceNodeId":"closeRelatedLostItemReport","sourcePort":"output","targetNodeId":"composeReturnConfirmation","targetPort":"input"},{"id":"edge_6","sourceNodeId":"composeReturnConfirmation","sourcePort":"success","targetNodeId":"sendReturnConfirmationEmail","targetPort":"input"},{"id":"edge_7","sourceNodeId":"sendReturnConfirmationEmail","sourcePort":"output","targetNodeId":"end","targetPort":"input"}],"definitions":[{"nodeType":"core.trigger.form","version":"1.0","category":"trigger","description":"Start the process by submitting a form","tags":["trigger","start","form","quick-form"],"sortOrder":80,"display":{"label":"Form trigger","icon":"clipboardList","shape":"circle"},"handleConfiguration":[{"position":"right","handles":[{"id":"output","type":"source","handleType":"output","showButton":true,"constraints":{"forbiddenTargetCategories":["trigger"]}}],"visible":true}],"model":{"type":"bpmn:StartEvent","entryPointId":true},"inputDefaults":{"schema":{"fields":[],"outcomes":[]}},"outputDefinition":{"output":{"type":"object","description":"Data submitted through the trigger form.","source":"null","var":"output"}},"form":{"id":"form-trigger-properties","title":"Form trigger configuration","sections":[{"id":"schema","title":"Form","collapsible":true,"defaultExpanded":true,"fields":[{"name":"inputs.schema","type":"custom","component":"form-trigger-schema-editor","label":"Form schema","description":"These fields define the form that starts the process."}]}]},"toolbarExtensions":{"design":{"actions":[{"id":"change-trigger-type","icon":"square-mouse-pointer","label":"Change trigger type"}]}}},{"nodeType":"core.datafabric.read","version":"1.4","category":"data","description":"Query one or more entity records from Data Fabric","tags":["datafabric","entity","data","read","query"],"sortOrder":35,"display":{"label":"Query entity records","icon":"layers-arrow-up-right"},"handleConfiguration":[{"position":"left","handles":[{"id":"input","type":"target","handleType":"input"}]},{"position":"right","handles":[{"id":"output","type":"source","handleType":"output"}]}],"model":{"type":"bpmn:Task","debug":{"runtime":"bpmnEngine"}},"runtimeConstraints":{"exclude":["api-function"]},"inputDefinition":{"type":"object","properties":{"entityConfig":{"type":"object","properties":{"entityName":{"type":"string","minLength":1,"errorMessage":"An entity must be selected"},"resultMode":{"type":"string","enum":["single","multiple"],"description":"Whether the node queries one record or a list of records","errorMessage":"Choose whether to query one record or multiple records"}},"required":["entityName"],"errorMessage":{"required":"An entity must be selected"}}},"required":["entityConfig"]},"inputDefaults":{"entityConfig":{"resultMode":"single"}},"outputDefinition":{"output":{"type":"jsonSchema","description":"Entity record queried by this node, or the matching records under \"results\"","source":"=response","var":"output"}},"form":{"id":"read-entity-properties","title":"Query entity records configuration","sections":[{"id":"entity-config","title":"Entity configuration","collapsible":true,"defaultExpanded":true,"fields":[{"name":"inputs.entityConfig","type":"custom","component":"entity-config","label":""}]}]}},{"nodeType":"core.datafabric.update","version":"1.3","category":"data","description":"Update an entity record in Data Fabric","tags":["datafabric","entity","data","update","write"],"sortOrder":36,"display":{"label":"Update entity record","icon":"layers-arrow-up-right"},"handleConfiguration":[{"position":"left","handles":[{"id":"input","type":"target","handleType":"input"}]},{"position":"right","handles":[{"id":"output","type":"source","handleType":"output"}]}],"model":{"type":"bpmn:Task","debug":{"runtime":"bpmnEngine"}},"runtimeConstraints":{"exclude":["api-function"]},"inputDefinition":{"type":"object","properties":{"entityConfig":{"type":"object","properties":{"entityName":{"type":"string","minLength":1,"errorMessage":"An entity must be selected"},"recordId":{"anyOf":[{"type":"string"},{"type":"object","properties":{"type":{"const":"jsExpression"},"expression":{"type":"string","pattern":"\\S"}},"required":["type","expression"]}]},"readEntityNodeId":{"type":"string"},"fieldUpdates":{"type":"array","contains":{"type":"object","properties":{"field":{"type":"string","pattern":"\\S"}},"required":["field"]},"errorMessage":"Select a field to update"}},"required":["entityName","fieldUpdates"],"allOf":[{"if":{"properties":{"recordSource":{"const":"byId"}},"required":["recordSource"]},"then":{"required":["recordId"],"properties":{"recordId":{"anyOf":[{"type":"string","pattern":"\\S"},{"type":"object","properties":{"type":{"const":"jsExpression"},"expression":{"type":"string","pattern":"\\S"}},"required":["type","expression"]}]}},"errorMessage":"A record ID is required"}},{"if":{"properties":{"recordSource":{"const":"fromRead"}},"required":["recordSource"]},"then":{"required":["readEntityNodeId"],"properties":{"readEntityNodeId":{"type":"string","pattern":"\\S"}},"errorMessage":"Select a Query entity records node"}}],"errorMessage":{"required":{"entityName":"An entity must be selected","fieldUpdates":"Select a field to update"}}}},"required":["entityConfig"]},"inputDefaults":{"entityConfig":{}},"outputDefinition":{"output":{"type":"jsonSchema","description":"Entity record after the update","source":"=response","var":"output"}},"form":{"id":"update-entity-properties","title":"Update entity record configuration","sections":[{"id":"entity-config","title":"Entity configuration","collapsible":true,"defaultExpanded":true,"fields":[{"name":"inputs.entityConfig","type":"custom","component":"update-entity-config","label":""}]}]}},{"nodeType":"core.action.script","version":"1.1","category":"data-operations","description":"Run custom JavaScript code","tags":["code","javascript","python"],"sortOrder":70,"supportsErrorHandling":true,"display":{"label":"Script","icon":"code"},"handleConfiguration":[{"position":"left","handles":[{"id":"input","type":"target","handleType":"input"}]},{"position":"right","handles":[{"id":"success","type":"source","handleType":"output"},{"id":"error","label":"Error","type":"source","handleType":"output","visible":"{inputs.errorHandlingEnabled}","constraints":{"maxConnections":1}}]},{"position":"top","customPositionAndOffsets":{"right":36,"width":22},"handles":[{"id":"timeout","label":"Timeout","type":"source","handleType":"output","visible":"{inputs.timeLimitEnabled}","labelVisibility":"hover"}],"visible":true}],"debug":{"runtime":"clientScript"},"model":{"type":"bpmn:ScriptTask"},"inputDefinition":{"type":"object","properties":{"script":{"type":"string","minLength":1,"errorMessage":"Add a script function","validationSeverity":"warning"}},"required":["script"]},"inputDefaults":{"script":""},"outputDefinition":{"output":{"type":"any","description":"The return value of the script","source":"=result.response","var":"output"},"error":{"type":"object","description":"Error information if the node fails","source":"=Error","var":"error","schema":{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["code","message","detail","category","status"],"properties":{"code":{"type":"string","description":"Error code as a string"},"message":{"type":"string","description":"High-level error message"},"detail":{"type":"string","description":"Detailed error description"},"category":{"type":"string","description":"Error category"},"status":{"type":"integer","description":"HTTP status code"}},"additionalProperties":false}}},"form":{"id":"script-properties","title":"Script configuration","sections":[{"id":"script","title":"Script","collapsible":true,"defaultExpanded":true,"fields":[{"name":"inputs.script","type":"custom","component":"script-editor","componentProps":{"language":"javascript","returnType":"any","validationMode":"script","minHeight":200,"fillPanel":true,"placeholder":" // Return any value\nreturn {\n  message: \"Web request response\",\n  data: $vars.httpRequest1.output\n};"},"label":"Code","description":"JavaScript expression that returns a result"}]}]}},{"nodeType":"uipath.connector.uipath-google-gmail.send-email","version":"1.0.0","category":"connector.113548","tags":["connector","activity","API.File.Upload.Optional"],"sortOrder":520,"supportsErrorHandling":true,"description":"Sends an email message","display":{"label":"Send Email","description":"Sends an email message","icon":"https://cloud.uipath.com/4e4990a9-8afc-4682-aa12-09bf7af7639a/studio_/typecache/icons/70091673b4573a26ec5090fa697c3bf61a0bedf4c77a302986b69d53bea30191.svg","sourceDisplayName":"Gmail"},"handleConfiguration":[{"position":"left","handles":[{"id":"input","type":"target","handleType":"input","label":""}]},{"position":"right","handles":[{"id":"output","type":"source","handleType":"output","label":""},{"id":"error","label":"Error","type":"source","handleType":"output","visible":"{inputs.errorHandlingEnabled}","constraints":{"maxConnections":1}}]},{"position":"top","customPositionAndOffsets":{"right":36,"width":22},"handles":[{"id":"timeout","label":"Timeout","type":"source","handleType":"output","visible":"{inputs.timeLimitEnabled}","labelVisibility":"hover"}],"visible":true}],"model":{"type":"bpmn:SendTask","serviceType":"Intsvc.ActivityExecution","bindings":{"resource":"connection","resourceKey":"","values":[{"name":"uipath-google-gmail connection","propertyAttribute":"ConnectionId"},{"name":"FolderKey","propertyAttribute":"FolderKey"}]},"context":[{"name":"connectorKey","type":"string","value":"uipath-google-gmail"},{"name":"operation","type":"string"},{"name":"objectName","value":"SendEmail","type":"string"},{"name":"method","type":"string","value":"POST"},{"name":"connection","type":"string","value":"<bindings.uipath-google-gmail connection>"},{"name":"folderKey","type":"string","value":"<bindings.FolderKey>"},{"name":"activityConfigurationVersion","type":"string","value":"v1"},{"name":"metadata","body":{"telemetryData":{"connectorKey":"uipath-google-gmail","connectorName":"Send Email"},"inputMetadata":{},"errorState":{"hasError":true}},"type":"json"}]},"form":{"id":"connector-properties","title":"Connector configuration","sections":[{"id":"connector","title":"Connector","collapsible":true,"defaultExpanded":true,"fields":[{"label":"","name":"inputs.detail","type":"custom","component":"dap-config","componentProps":{"connectorDetail":{"isAppActivity":false,"packageId":"113548","svgIconUrl":"icons/70091673b4573a26ec5090fa697c3bf61a0bedf4c77a302986b69d53bea30191.svg","displayName":"Send Email","assemblyQualifiedName":"UiPath.IntegrationService.Activities.Runtime.Activities.ConnectorActivity, UiPath.IntegrationService.Activities.Runtime, Version=1.36.0.0, Culture=neutral, PublicKeyToken=null","description":"Sends an email message","category":"","activityColor":"#E56D5C","configuration":"{\"connectorKey\":\"uipath-google-gmail\",\"objectName\":\"SendEmail\",\"httpMethod\":\"POST\",\"activityType\":\"Curated\",\"version\":\"1.0.0\",\"supportsStreaming\":false,\"subType\":\"standard\"}","uiPathActivityTypeId":"f2a5320d-a0d1-3aec-af8f-5b16ad9665a0","isExperimental":false,"helpUrlTemplate":"https://docs.uipath.com/{0}/activities/other/latest/integration-service/uipath-google-gmail-Send-Email","isEnabled":true,"targetPlatform":"CrossPlatform","isAdvanced":false,"isRestricted":false,"hasWpfOnlyDesigner":false,"tags":["API.File.Upload.Optional"]}}}]}]},"inputDefinition":{},"inputDefaults":{},"outputDefinition":{"output":{"type":"object","description":"The return value of the connector.","source":"=result.response","var":"output"},"error":{"type":"object","description":"Error information if the node fails","source":"=Error","var":"error","schema":{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["code","message","detail","category","status"],"properties":{"code":{"type":"string","description":"Error code as a string"},"message":{"type":"string","description":"High-level error message"},"detail":{"type":"string","description":"Detailed error description"},"category":{"type":"string","description":"Error category"},"status":{"type":"integer","description":"HTTP status code"}},"additionalProperties":false}}},"debug":{"runtime":"bpmnEngine"},"runtimeConstraints":{"include":["maestro","api-function"]}},{"nodeType":"core.control.end","version":"1.0","category":"control-flow","description":"Mark the end of a process path","tags":["control-flow","end","finish","complete"],"sortOrder":66,"display":{"label":"End","icon":"circle-check","shape":"circle"},"handleConfiguration":[{"position":"left","handles":[{"id":"input","type":"target","handleType":"input"}]}],"model":{"type":"bpmn:EndEvent"}}],"variables":{"globals":[{"id":"itemId","direction":"in","type":"string","triggerNodeId":"start"},{"id":"studentName","direction":"in","type":"string","triggerNodeId":"start"},{"id":"studentEmail","direction":"in","type":"string","triggerNodeId":"start"},{"id":"returnDate","direction":"in","type":"string","triggerNodeId":"start"},{"id":"staffName","direction":"in","type":"string","triggerNodeId":"start"}],"nodes":[{"id":"start.output","type":"object","description":"Data submitted through the trigger form.","binding":{"nodeId":"start","outputId":"output"}},{"id":"findFoundItemRecord.output","type":"jsonSchema","description":"Entity record queried by this node, or the matching records under \"results\"","binding":{"nodeId":"findFoundItemRecord","outputId":"output"}},{"id":"markFoundItemReturned.output","type":"jsonSchema","description":"Entity record after the update","binding":{"nodeId":"markFoundItemReturned","outputId":"output"}},{"id":"findRelatedLostReport.output","type":"jsonSchema","description":"Entity record queried by this node, or the matching records under \"results\"","binding":{"nodeId":"findRelatedLostReport","outputId":"output"}},{"id":"selectRelatedLostReport.output","type":"object","description":"The return value of the script","binding":{"nodeId":"selectRelatedLostReport","outputId":"output"}},{"id":"selectRelatedLostReport.error","type":"object","schema":{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["code","message","detail","category","status"],"properties":{"code":{"type":"string","description":"Error code as a string"},"message":{"type":"string","description":"High-level error message"},"detail":{"type":"string","description":"Detailed error description"},"category":{"type":"string","description":"Error category"},"status":{"type":"integer","description":"HTTP status code"}},"additionalProperties":false},"description":"Error information if the node fails","binding":{"nodeId":"selectRelatedLostReport","outputId":"error"}},{"id":"closeRelatedLostItemReport.output","type":"jsonSchema","description":"Entity record after the update","binding":{"nodeId":"closeRelatedLostItemReport","outputId":"output"}},{"id":"composeReturnConfirmation.output","type":"object","description":"The return value of the script","binding":{"nodeId":"composeReturnConfirmation","outputId":"output"}},{"id":"composeReturnConfirmation.error","type":"object","schema":{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["code","message","detail","category","status"],"properties":{"code":{"type":"string","description":"Error code as a string"},"message":{"type":"string","description":"High-level error message"},"detail":{"type":"string","description":"Detailed error description"},"category":{"type":"string","description":"Error category"},"status":{"type":"integer","description":"HTTP status code"}},"additionalProperties":false},"description":"Error information if the node fails","binding":{"nodeId":"composeReturnConfirmation","outputId":"error"}},{"id":"sendReturnConfirmationEmail.output","type":"object","description":"The return value of the connector.","binding":{"nodeId":"sendReturnConfirmationEmail","outputId":"output"}},{"id":"sendReturnConfirmationEmail.error","type":"object","schema":{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","required":["code","message","detail","category","status"],"properties":{"code":{"type":"string","description":"Error code as a string"},"message":{"type":"string","description":"High-level error message"},"detail":{"type":"string","description":"Detailed error description"},"category":{"type":"string","description":"Error category"},"status":{"type":"integer","description":"HTTP status code"}},"additionalProperties":false},"description":"Error information if the node fails","binding":{"nodeId":"sendReturnConfirmationEmail","outputId":"error"}}]},"bindings":[{"id":"bUipathgooglegmailConnection","name":"uipath-google-gmail connection","type":"string","resource":"connection","resourceKey":"f67e5167-53a3-4079-90f7-7f02e5fd9b55","default":"f67e5167-53a3-4079-90f7-7f02e5fd9b55","propertyAttribute":"ConnectionId"},{"id":"bUipathgooglegmailFolderKey","name":"FolderKey","type":"string","resource":"connection","resourceKey":"f67e5167-53a3-4079-90f7-7f02e5fd9b55","default":"9ce62764-2547-4c02-9c57-d3ad94d1dc44","propertyAttribute":"FolderKey"}],"layout":{"nodes":{"start":{"position":{"x":256,"y":144},"size":{"width":96,"height":96},"collapsed":false,"placeholder":{"x":256,"y":144}},"findFoundItemRecord":{"position":{"x":448,"y":144},"size":{"width":96,"height":96},"collapsed":false,"placeholder":{"x":448,"y":144}},"markFoundItemReturned":{"position":{"x":640,"y":144},"size":{"width":96,"height":96},"collapsed":false,"placeholder":{"x":640,"y":144}},"findRelatedLostReport":{"position":{"x":832,"y":144},"size":{"width":96,"height":96},"collapsed":false,"placeholder":{"x":832,"y":144}},"selectRelatedLostReport":{"position":{"x":1024,"y":144},"size":{"width":96,"height":96},"collapsed":false},"closeRelatedLostItemReport":{"position":{"x":1216,"y":144},"size":{"width":96,"height":96},"collapsed":false,"placeholder":{"x":1024,"y":144}},"composeReturnConfirmation":{"position":{"x":1408,"y":144},"size":{"width":96,"height":96},"collapsed":false,"placeholder":{"x":1216,"y":144}},"sendReturnConfirmationEmail":{"position":{"x":1600,"y":128},"size":{"width":96,"height":96},"collapsed":false,"placeholder":{"x":1408,"y":128}},"end":{"position":{"x":1792,"y":112},"size":{"width":96,"height":96},"collapsed":false,"placeholder":{"x":1600,"y":112}}}}}]]></uipath:flow>
+    </bpmn:extensionElements>
+    <bpmn:startEvent id="start" name="Form trigger">
+      <bpmn:extensionElements>
+        <uipath:entryPointId value="4322baf2-0101-4004-8000-4223b29d0101" />
+        <uipath:mapping version="v1">
+          <uipath:type value="BPMN.Variables" version="v1" />
+          <uipath:output name="start.output.itemId" type="string" source="=vars.itemId" var="start.output.itemId" />
+          <uipath:output name="start.output.studentName" type="string" source="=vars.studentName" var="start.output.studentName" />
+          <uipath:output name="start.output.studentEmail" type="string" source="=vars.studentEmail" var="start.output.studentEmail" />
+          <uipath:output name="start.output.returnDate" type="string" source="=vars.returnDate" var="start.output.returnDate" />
+          <uipath:output name="start.output.staffName" type="string" source="=vars.staffName" var="start.output.staffName" />
+        </uipath:mapping>
+      </bpmn:extensionElements>
+      <bpmn:outgoing>edge_0</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="findFoundItemRecord" name="findFoundItemRecord">
+      <bpmn:extensionElements>
+        <uipath:mapping version="v1">
+          <uipath:type value="BPMN.Variables" version="v1" />
+          <uipath:context>
+            <uipath:inputSchema type="jsonSchema"><![CDATA[{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","properties":{"entity":{"type":"object"}},"required":[]}]]></uipath:inputSchema>
+          </uipath:context>
+          <uipath:input name="body" type="json" target="body"><![CDATA[{"entity":"=datafabric.FoundItems[\"qes:{\"filterGroup\":{\"logicalOperator\":0,\"queryFilters\":[{\"fieldName\":\"ItemId\",\"operator\":\"=\",\"value\":\"=js:vars.start.output.itemId\"}]}}\"]"}]]></uipath:input>
+          <uipath:output name="findFoundItemRecord.output" type="object" source="=datafabric.__vdoself_findFoundItemRecord" var="findFoundItemRecord.output" />
+        </uipath:mapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>edge_0</bpmn:incoming>
+      <bpmn:outgoing>edge_1</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="markFoundItemReturned" name="markFoundItemReturned">
+      <bpmn:extensionElements>
+        <uipath:mapping version="v1">
+          <uipath:type value="BPMN.Variables" version="v1" />
+          <uipath:output name="markFoundItemReturned.output" type="json" var="markFoundItemReturned.output" target="=datafabric.FoundItems[&#34;qes:{&#34;filterGroup&#34;:{&#34;logicalOperator&#34;:0,&#34;queryFilters&#34;:[{&#34;fieldName&#34;:&#34;ItemId&#34;,&#34;operator&#34;:&#34;=&#34;,&#34;value&#34;:&#34;=js:vars.start.output.itemId&#34;}]}}&#34;]" action="update"><![CDATA[{"Status":"Returned","ReturnDate":"=js:vars.start.output.returnDate","ReturnedStudentName":"=js:vars.start.output.studentName"}]]></uipath:output>
+        </uipath:mapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>edge_1</bpmn:incoming>
+      <bpmn:outgoing>edge_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="findRelatedLostReport" name="findRelatedLostReport">
+      <bpmn:extensionElements>
+        <uipath:mapping version="v1">
+          <uipath:type value="BPMN.Variables" version="v1" />
+          <uipath:context>
+            <uipath:inputSchema type="jsonSchema"><![CDATA[{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","properties":{"entity":{"type":"object"}},"required":[]}]]></uipath:inputSchema>
+          </uipath:context>
+          <uipath:input name="body" type="json" target="body"><![CDATA[{"entity":"=datafabric.LostItemReports[\"qem:{\"filterGroup\":{\"logicalOperator\":0,\"queryFilters\":[{\"fieldName\":\"MatchedItemId\",\"operator\":\"=\",\"value\":\"=js:vars.start.output.itemId\"},{\"fieldName\":\"ReportStatus\",\"operator\":\"=\",\"value\":\"Open\"}]},\"limit\":100}\"]"}]]></uipath:input>
+          <uipath:output name="findRelatedLostReport.output" type="object" source="=datafabric.__vdoself_findRelatedLostReport" var="findRelatedLostReport.output" />
+        </uipath:mapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>edge_2</bpmn:incoming>
+      <bpmn:outgoing>edge_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:scriptTask id="selectRelatedLostReport" name="selectRelatedLostReport" scriptFormat="JavaScript">
+      <bpmn:extensionElements>
+        <uipath:mapping version="v1">
+          <uipath:type value="BPMN.Variables" version="v1" />
+          <uipath:context>
+            <uipath:inputSchema type="jsonSchema"><![CDATA[{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","properties":{"vars":{"type":"object"},"metadata":{"type":"object"},"__vdo_findRelatedLostReport":{"type":"object"}},"required":[]}]]></uipath:inputSchema>
+          </uipath:context>
+          <uipath:input name="args" type="json" target="bodyField"><![CDATA[{"vars":"=vars","metadata":"=metadata","__vdo_findRelatedLostReport":"=datafabric.LostItemReports[\"qem:{\"filterGroup\":{\"logicalOperator\":0,\"queryFilters\":[{\"fieldName\":\"MatchedItemId\",\"operator\":\"=\",\"value\":\"=js:vars.start.output.itemId\"},{\"fieldName\":\"ReportStatus\",\"operator\":\"=\",\"value\":\"Open\"}]},\"limit\":100}\"]"}]]></uipath:input>
+          <uipath:output name="selectRelatedLostReport.output" type="object" source="=result.response" var="selectRelatedLostReport.output" />
+          <uipath:output name="selectRelatedLostReport.error" type="object" source="=Error" var="selectRelatedLostReport.error" />
+        </uipath:mapping>
+        <uipath:scriptVersion value="v3" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>edge_3</bpmn:incoming>
+      <bpmn:outgoing>edge_4</bpmn:outgoing>
+      <bpmn:script><![CDATA[return { recordId: __vdo_findRelatedLostReport.results?.[0]?.Id ?? "" };]]></bpmn:script>
+    </bpmn:scriptTask>
+    <bpmn:task id="closeRelatedLostItemReport" name="closeRelatedLostItemReport">
+      <bpmn:extensionElements>
+        <uipath:mapping version="v1">
+          <uipath:type value="BPMN.Variables" version="v1" />
+          <uipath:output name="closeRelatedLostItemReport.output" type="json" var="closeRelatedLostItemReport.output" target="=datafabric.LostItemReports[&#34;qes:{&#34;filterGroup&#34;:{&#34;logicalOperator&#34;:0,&#34;queryFilters&#34;:[{&#34;fieldName&#34;:&#34;Id&#34;,&#34;operator&#34;:&#34;=&#34;,&#34;value&#34;:&#34;=js:vars.selectRelatedLostReport.output.recordId&#34;}]}}&#34;]" action="update"><![CDATA[{"ReportStatus":"Closed","ClosedDate":"=js:vars.start.output.returnDate"}]]></uipath:output>
+        </uipath:mapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>edge_4</bpmn:incoming>
+      <bpmn:outgoing>edge_5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:scriptTask id="composeReturnConfirmation" name="composeReturnConfirmation" scriptFormat="JavaScript">
+      <bpmn:extensionElements>
+        <uipath:mapping version="v1">
+          <uipath:type value="BPMN.Variables" version="v1" />
+          <uipath:context>
+            <uipath:inputSchema type="jsonSchema"><![CDATA[{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","properties":{"vars":{"type":"object"},"metadata":{"type":"object"}},"required":[]}]]></uipath:inputSchema>
+          </uipath:context>
+          <uipath:input name="args" type="json" target="bodyField"><![CDATA[{"vars":"=vars","metadata":"=metadata"}]]></uipath:input>
+          <uipath:output name="composeReturnConfirmation.output" type="object" source="=result.response" var="composeReturnConfirmation.output" />
+          <uipath:output name="composeReturnConfirmation.error" type="object" source="=Error" var="composeReturnConfirmation.error" />
+        </uipath:mapping>
+        <uipath:scriptVersion value="v3" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>edge_5</bpmn:incoming>
+      <bpmn:outgoing>edge_6</bpmn:outgoing>
+      <bpmn:script><![CDATA[return {
+  subject: "Lost item returned successfully",
+  body: "Hello " + vars.start.output.studentName + ",\n\nYour lost item " + vars.start.output.itemId + " was returned on " + vars.start.output.returnDate + ". The return was recorded by " + vars.start.output.staffName + "."
+};]]></bpmn:script>
+    </bpmn:scriptTask>
+    <bpmn:sendTask id="sendReturnConfirmationEmail" name="sendReturnConfirmationEmail">
+      <bpmn:extensionElements>
+        <uipath:activity version="v1">
+          <uipath:type value="Intsvc.ActivityExecution" version="v1" />
+          <uipath:context>
+            <uipath:input name="connectorKey" type="string" value="uipath-google-gmail" />
+            <uipath:input name="connection" type="string" value="=bindings.bUipathgooglegmailConnection" />
+            <uipath:input name="resourceKey" type="string" value="f67e5167-53a3-4079-90f7-7f02e5fd9b55" />
+            <uipath:input name="folderKey" type="string" value="=bindings.bUipathgooglegmailFolderKey" />
+            <uipath:input name="method" type="string" value="POST" />
+            <uipath:input name="path" type="string" value="/SendEmail" />
+            <uipath:input name="objectName" type="string" value="SendEmail" />
+            <uipath:input name="metadata" type="json"><![CDATA[{"activityPropertyConfiguration":{"objectName":"SendEmail","errorState":{"hasError":false},"configuration":"=jsonString:{\"essentialConfiguration\":{\"customFieldsRequestDetails\":null,\"executionType\":null,\"operation\":\"create\",\"packageVersion\":\"1.0.0\",\"connectorVersion\":null,\"unifiedTypesCompatible\":true,\"savedFilterTrees\":null,\"objectName\":\"SendEmail\",\"httpMethod\":\"POST\",\"instanceParameters\":{\"connectorKey\":\"uipath-google-gmail\",\"objectName\":\"SendEmail\",\"httpMethod\":\"POST\",\"activityType\":\"Curated\",\"version\":\"1.0.0\",\"supportsStreaming\":false,\"subType\":\"standard\"},\"path\":\"/SendEmail\"}}","uiPathActivityTypeId":"f2a5320d-a0d1-3aec-af8f-5b16ad9665a0","multipartParameters":[{"name":"file","dataType":"file"},{"name":"body","dataType":"string"}]},"inputMetadata":{"type":"multipart","multipart":{"bodyFieldName":"body"}},"telemetryData":{"connectorKey":"uipath-google-gmail","connectorName":"Gmail"}}]]></uipath:input>
+          </uipath:context>
+          <uipath:input name="pathParameters" type="json" target="pathParameters" />
+          <uipath:input name="queryParameters" type="json" target="queryParameters"><![CDATA[{"SaveAsDraft":false}]]></uipath:input>
+          <uipath:input name="file" type="file" target="file" />
+          <uipath:input name="body" type="json" target="body"><![CDATA[{"Body":"=js:vars.composeReturnConfirmation.output.body","Subject":"=js:vars.composeReturnConfirmation.output.subject","To":"=js:vars.start.output.studentEmail"}]]></uipath:input>
+          <uipath:output name="sendReturnConfirmationEmail.output" type="jsonSchema" source="=response" var="sendReturnConfirmationEmail.output" />
+        </uipath:activity>
+      </bpmn:extensionElements>
+      <bpmn:incoming>edge_6</bpmn:incoming>
+      <bpmn:outgoing>edge_7</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="end" name="End">
+      <bpmn:incoming>edge_7</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="edge_0" sourceRef="start" targetRef="findFoundItemRecord" />
+    <bpmn:sequenceFlow id="edge_1" sourceRef="findFoundItemRecord" targetRef="markFoundItemReturned" />
+    <bpmn:sequenceFlow id="edge_2" sourceRef="markFoundItemReturned" targetRef="findRelatedLostReport" />
+    <bpmn:sequenceFlow id="edge_3" sourceRef="findRelatedLostReport" targetRef="selectRelatedLostReport" />
+    <bpmn:sequenceFlow id="edge_4" sourceRef="selectRelatedLostReport" targetRef="closeRelatedLostItemReport" />
+    <bpmn:sequenceFlow id="edge_5" sourceRef="closeRelatedLostItemReport" targetRef="composeReturnConfirmation" />
+    <bpmn:sequenceFlow id="edge_6" sourceRef="composeReturnConfirmation" targetRef="sendReturnConfirmationEmail" />
+    <bpmn:sequenceFlow id="edge_7" sourceRef="sendReturnConfirmationEmail" targetRef="end" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Process_1">
+      <bpmndi:BPMNShape id="start_di" bpmnElement="start">
+        <dc:Bounds x="57" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="findFoundItemRecord_di" bpmnElement="findFoundItemRecord">
+        <dc:Bounds x="175" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="markFoundItemReturned_di" bpmnElement="markFoundItemReturned">
+        <dc:Bounds x="325" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="findRelatedLostReport_di" bpmnElement="findRelatedLostReport">
+        <dc:Bounds x="475" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="selectRelatedLostReport_di" bpmnElement="selectRelatedLostReport">
+        <dc:Bounds x="625" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="closeRelatedLostItemReport_di" bpmnElement="closeRelatedLostItemReport">
+        <dc:Bounds x="775" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="composeReturnConfirmation_di" bpmnElement="composeReturnConfirmation">
+        <dc:Bounds x="925" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="sendReturnConfirmationEmail_di" bpmnElement="sendReturnConfirmationEmail">
+        <dc:Bounds x="1075" y="30" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="end_di" bpmnElement="end">
+        <dc:Bounds x="1257" y="52" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="edge_0_di" bpmnElement="edge_0">
+        <di:waypoint x="93" y="70" />
+        <di:waypoint x="175" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_1_di" bpmnElement="edge_1">
+        <di:waypoint x="275" y="70" />
+        <di:waypoint x="325" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_2_di" bpmnElement="edge_2">
+        <di:waypoint x="425" y="70" />
+        <di:waypoint x="475" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_3_di" bpmnElement="edge_3">
+        <di:waypoint x="575" y="70" />
+        <di:waypoint x="625" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_4_di" bpmnElement="edge_4">
+        <di:waypoint x="725" y="70" />
+        <di:waypoint x="775" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_5_di" bpmnElement="edge_5">
+        <di:waypoint x="875" y="70" />
+        <di:waypoint x="925" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_6_di" bpmnElement="edge_6">
+        <di:waypoint x="1025" y="70" />
+        <di:waypoint x="1075" y="70" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_7_di" bpmnElement="edge_7">
+        <di:waypoint x="1175" y="70" />
+        <di:waypoint x="1257" y="70" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
